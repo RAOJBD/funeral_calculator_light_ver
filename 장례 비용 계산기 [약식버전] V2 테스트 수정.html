@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>장례 비용 계산기 (원페이지 폼) — 아정당 상조</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; word-break: keep-all; overflow-wrap: break-word; -webkit-tap-highlight-color: transparent; }
+:root {
+  --bg: #F2F4F6; --card: #FFFFFF; --primary: #2C68FF; --primary-light: #E8F0FF;
+  --text: #191F28; --text2: #4E5968; --text3: #8B95A1; --border: #E5E8EB; 
+  --radius: 24px; --radius-sm: 14px; --bad: #F04438; --good: #12B76A;
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.05);
+  --shadow-ticker: 0 -4px 12px rgba(0, 0, 0, 0.03);
+  --shadow-button: 0 8px 24px rgba(44, 104, 255, 0.15);
+  --dur: 0.2s; --ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html, body { height:100%; font-family:'Pretendard', sans-serif; background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; }
+#app { max-width:480px; min-height:100vh; margin:0 auto; background:var(--bg); display:flex; flex-direction:column; position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.03); }
+
+.screen { display:none; flex-direction:column; min-height:100vh; background: var(--bg); position: relative; }
+.screen.active { display:flex; animation:appSlideIn .35s var(--ease); }
+.screen.going-back { animation:appSlideBack .35s var(--ease); }
+
+#s-intro { overflow: hidden; }
+
+@keyframes appSlideIn   { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+@keyframes appSlideBack { from{opacity:0;transform:translateY(-24px)} to{opacity:1;transform:translateY(0)} }
+
+/* TOPBAR */
+.topbar { position: sticky; top: 0; z-index: 1000; padding:24px 24px 12px; background:var(--bg); }
+.topbar-row { display:flex; align-items:center; gap:16px; }
+.progress-wrap { flex:1; }
+.progress-meta { display:flex; justify-content:space-between; font-size:12px; color:var(--text3); font-weight: 500; margin-bottom:8px; }
+.progress-bar { height:6px; background:#E5E8EB; border-radius:3px; overflow:hidden; }
+.progress-fill { height:100%; background:var(--primary); border-radius:3px; transition:width 0.4s var(--ease); }
+
+/* CONTENT */
+.screen-content { flex:1; padding:12px 24px 48px; display:flex; flex-direction:column; z-index: 1; }
+
+.q-section { margin-bottom: 48px; }
+.q-section:last-child { margin-bottom: 0; }
+.q-label { font-size:13px; font-weight:800; color:var(--good); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
+.q-title { font-size:20px; font-weight:800; line-height:1.35; margin-bottom:16px; letter-spacing:-0.5px; color: var(--text); }
+
+.custom-select {
+  width: 100%; height: 56px; padding: 0 20px; font-size: 16px; font-weight: 600;
+  color: var(--text); background-color: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238B95A1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat; background-position: right 16px center; background-size: 20px;
+  box-shadow: var(--shadow-card); outline: none; transition: all var(--dur) var(--ease); cursor: pointer;
+}
+.custom-select:focus { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-light); }
+.custom-select:invalid { color: var(--text3); }
+
+.disabled-notice { font-size: 13px; color: #E74C3C; font-weight: 600; margin-bottom: 12px; display: none; line-height: 1.5; word-break: keep-all; background: #FDEDEC; padding: 10px 14px; border-radius: 8px; }
+
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.opt-card {
+  background:var(--card); border:none; border-radius:var(--radius-sm); padding:18px 16px;
+  cursor:pointer; transition:all var(--dur) var(--ease); display:flex; flex-direction: column; align-items:flex-start; gap:8px;
+  box-shadow:var(--shadow-card); position: relative; overflow: hidden; text-align: left;
+}
+.opt-card:active { transform: scale(0.97); }
+.opt-card:not(.selected):not(.disabled):hover { background: #F9FAFB; }
+.opt-card.selected { background:var(--primary-light); box-shadow: inset 0 0 0 2px var(--primary), var(--shadow-card); }
+.opt-card.disabled { opacity: 0.4; pointer-events: none; background: #F8F9FA; box-shadow: none; border: 1px solid var(--border); }
+
+.opt-text  { flex:1; width: 100%; }
+.opt-title { font-size:16px; font-weight:700; color:var(--text); margin-bottom:4px; letter-spacing: -0.3px; line-height: 1.3;}
+.opt-desc  { font-size:13px; color:var(--text2); line-height:1.4; font-weight: 500; }
+
+.badge-recommend { display: inline-block; background: var(--primary-light); color: var(--primary); font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 12px; vertical-align: middle; margin-left: 4px; position: relative; top: -1px; }
+
+.opt-check {
+  position: absolute; top: 14px; right: 14px; width:22px; height:22px; border:2px solid #D1D6DB; border-radius:50%;
+  flex-shrink:0; display:flex; align-items:center; justify-content:center;
+  font-size:12px; color:transparent; transition:all var(--dur) var(--ease);
+}
+.opt-card.selected .opt-check { background:var(--primary); border-color:var(--primary); color:#fff; }
+
+.screen-nav {
+  position: sticky; bottom: 0; left: 0; width: 100%; z-index: 1000;
+  padding: 0 24px 32px; display:flex; flex-direction:column; gap:14px; flex-shrink:0;
+  background: linear-gradient(180deg, rgba(242, 244, 246, 0) 0%, var(--bg) 20%, var(--bg) 100%);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.price-ticker {
+  display:flex; align-items:center; justify-content:space-between;
+  background: var(--card); border: 1px solid var(--primary);
+  border-radius:var(--radius-sm); padding:14px 20px; box-shadow: var(--shadow-ticker);
+}
+.ticker-label { font-size:13px; color:var(--primary); font-weight: 700; letter-spacing: -0.1px; }
+.ticker-val   { font-size:19px; font-weight:800; color:var(--primary); letter-spacing: -0.5px; }
+
+#s-intro .price-ticker { display: none; }
+.nav-buttons { display: flex; gap: 14px; width: 100%; }
+.prev-btn {
+  width:60px; height:60px; background:var(--card); border:none; border-radius:var(--radius);
+  font-size:24px; color:var(--text2); cursor:pointer; display:flex; align-items:center; justify-content:center;
+  box-shadow:var(--shadow-card); flex-shrink:0; transition:all var(--dur) var(--ease);
+}
+.prev-btn small { background: none; box-shadow: none; width: auto; height: auto; font-size: 18px; color: var(--text3); border-radius: 0; padding: 0; }
+.prev-btn:active { transform: scale(0.9); background:#F9FAFB; }
+.next-btn {
+  flex:1; height: 60px; padding:0 24px; background:var(--primary); color:#fff;
+  border:none; border-radius:var(--radius); font-size:18px; font-weight:700;
+  cursor:pointer; transition:all var(--dur) var(--ease); letter-spacing: -0.2px;
+  box-shadow: var(--shadow-button);
+}
+.next-btn:disabled { background:#D1D6DB; color:#fff; opacity: 1; cursor:not-allowed; box-shadow: none;}
+.next-btn:not(:disabled):active { transform: scale(0.97); opacity: 0.95; }
+
+.primary-btn {
+  height: 60px; background:var(--primary); color:#fff; border:none; border-radius:var(--radius); 
+  font-size:18px; font-weight:700; text-decoration:none; cursor:pointer; display:flex; align-items:center; 
+  justify-content:center; width:100%; transition:all var(--dur) var(--ease); letter-spacing: -0.2px; box-shadow: var(--shadow-button);
+}
+.primary-btn:active { transform: scale(0.97); opacity: 0.95; }
+
+.intro-wrap { padding:32px 24px 64px; display:flex; flex-direction:column; flex:1; background: transparent; position: relative; z-index: 1; }
+.petal-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+.petal-container.bg { z-index: 0; } .petal-container.fg { z-index: 10; } 
+.petal { position: absolute; top: -20px; background: rgba(255, 255, 255, 0.95); border-radius: 15px 0 15px 0; box-shadow: 0 1px 4px rgba(0,0,0,0.08); animation: fall linear infinite, sway ease-in-out infinite alternate; pointer-events: none; }
+@keyframes fall { 0% { top: -10%; } 100% { top: 110%; } }
+@keyframes sway { 0% { transform: translateX(0px) rotate(0deg); } 100% { transform: translateX(40px) rotate(60deg); } }
+.p1 { left: 15%; width: 12px; height: 18px; animation-duration: 9s, 3.5s; animation-delay: 0s, 0s; opacity: 0.8; }
+.p2 { left: 35%; width: 10px; height: 16px; animation-duration: 12s, 4s; animation-delay: 2s, 1s; opacity: 0.7; }
+.p3 { left: 55%; width: 14px; height: 20px; animation-duration: 10s, 3s; animation-delay: 4s, 2s; opacity: 0.85; }
+.p4 { left: 75%; width: 11px; height: 17px; animation-duration: 11s, 4.5s; animation-delay: 1s, 0.5s; opacity: 0.75; }
+.p5 { left: 85%; width: 13px; height: 19px; animation-duration: 13s, 4s; animation-delay: 3s, 1.5s; opacity: 0.8; }
+.p6 { left: 10%; width: 9px; height: 15px; animation-duration: 14s, 3s; animation-delay: 6s, 0s; opacity: 0.6; }
+.p7 { left: 65%; width: 15px; height: 22px; animation-duration: 9.5s, 4s; animation-delay: 7s, 2s; opacity: 0.9; }
+.p8 { left: 25%; width: 16px; height: 24px; animation-duration: 8s, 3.5s; animation-delay: 1s, 0.5s; opacity: 0.95; }
+.p9 { left: 48%; width: 13px; height: 20px; animation-duration: 11s, 4s; animation-delay: 3s, 1s; opacity: 0.9; }
+.p10 { left: 80%; width: 18px; height: 26px; animation-duration: 9s, 4.5s; animation-delay: 2s, 1.5s; opacity: 0.95; }
+.p11 { left: 5%; width: 14px; height: 21px; animation-duration: 10.5s, 3s; animation-delay: 5s, 0s; opacity: 0.85; }
+.p12 { left: 92%; width: 12px; height: 18px; animation-duration: 12.5s, 4s; animation-delay: 0.5s, 2s; opacity: 0.9; }
+
+.intro-content-z { position: relative; z-index: 2; display: flex; flex-direction: column; flex: 1; }
+.intro-brand-logo { margin-bottom: 20px; }
+.intro-brand-logo img { height: 28px; display: block; object-fit: contain; }
+
+.intro-title-card {
+  background-image: url('https://img2.stibee.com/124812_3411643_1779931028223542672.png');
+  background-size: cover; background-position: center; background-repeat: no-repeat;
+  border:none; border-radius:var(--radius); margin-bottom:16px; box-shadow:var(--shadow-card);
+  display:flex; min-height: 300px; background-color: #F8F6F2; overflow: hidden;
+}
+.intro-title-text {
+  flex:1; padding:32px 28px; min-width:0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.7) 60%, transparent 100%);
+  display: flex; flex-direction: column; justify-content: flex-start;
+}
+.intro-title { font-size:32px; font-weight:900; line-height:1.2; margin-bottom:14px; color:var(--text); letter-spacing:-1px; }
+.intro-sub   { font-size:18px; color:var(--primary); line-height:1.4; font-weight: 800; letter-spacing:-0.3px; word-break: keep-all; }
+.intro-thin  { font-size:14px; color:var(--text2); line-height:1.55; font-weight: 600; word-break: keep-all; margin-top: auto; }
+.intro-meta { text-align:center; font-size:13px; color:var(--text3); margin-top:12px; font-weight: 500; margin-bottom: 32px;}
+
+.intro-info-text { margin-top: 10px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 24px 0; }
+.ii-title-row { font-size: 16px; font-weight: 800; color: var(--text); margin-bottom: 20px; letter-spacing: -0.2px; }
+.ii-section { margin-bottom: 24px; }
+.ii-section:last-child { margin-bottom: 0; }
+.ii-sec-title { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.ii-sec-desc { font-size: 14px; color: var(--text2); line-height: 1.6; word-break: keep-all; }
+.ct-num { background: #F2F4F6; color: var(--text2); font-size: 12px; font-weight: 800; padding: 4px 8px; border-radius: 8px; }
+
+/* RESULT */
+.result-hero { 
+  background: linear-gradient(135deg, var(--primary) 0%, #1750D7 100%); 
+  padding:48px 24px 40px; color:#fff; border-radius:var(--radius); margin: 16px 24px 0; 
+  box-shadow: var(--shadow-button); position: relative; overflow: hidden; 
+}
+.hero-recalc-btn {
+  position: absolute; top: 20px; right: 24px; z-index: 2;
+  background: rgba(255, 255, 255, 0.15); color: #fff;
+  font-size: 13px; font-weight: 700; text-decoration: none;
+  padding: 8px 14px; border-radius: 20px; letter-spacing: -0.2px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  transition: all var(--dur) var(--ease);
+}
+.hero-recalc-btn:active { background: rgba(255, 255, 255, 0.25); transform: scale(0.96); }
+
+/* 상조 미가입 시 취소선 스타일 */
+.result-amount-old {
+  font-size: 24px; font-weight: 700; color: rgba(255,255,255,0.75);
+  margin-bottom: 8px; display: inline-block; position: relative; z-index: 1; letter-spacing: -0.5px;
+}
+.result-amount-old::after {
+  content: ''; position: absolute; top: 50%; left: -5%; width: 110%; height: 2px;
+  background: #FF3B30; transform: translateY(-50%);
+}
+.result-eyebrow { font-size:15px; opacity:0.85; font-weight: 500; margin-bottom:8px; position: relative; z-index: 1; margin-top: 12px; }
+.result-amount { 
+  font-size:40px; font-weight:900; letter-spacing:-1.2px; line-height:1.1; position: relative; z-index: 1; 
+  background: linear-gradient(120deg, rgba(255,255,255,0.8) 40%, #ffffff 50%, rgba(255,255,255,0.8) 60%);
+  background-size: 200% 100%; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: textShine 3s infinite linear;
+}
+@keyframes textShine { 0% { background-position: 200% center; } 100% { background-position: -50% center; } }
+.result-sub { font-size:14px; opacity:0.75; margin-top:10px; font-weight: 400; position: relative; z-index: 1;}
+.result-body { padding:28px 0 180px; display:flex; flex-direction:column; gap:20px; background: var(--bg);} 
+.r-section { font-size:14px; font-weight:700; color:var(--text2); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px; padding: 0 24px;}
+.result-card { background:var(--card); border:none; border-radius:var(--radius); padding:24px; box-shadow:var(--shadow-card); margin: 0 24px;}
+.r-group-title { font-size:15px; font-weight:800; color:var(--primary); margin: 18px 0 12px; letter-spacing:-0.2px; }
+.r-group-title:first-child { margin-top: 0; }
+.r-divider { height: 1px; background: #F2F4F6; margin: 16px 0; border: none; }
+.r-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; gap:12px; }
+.r-label { font-size:14px; color:var(--text2); flex:1; font-weight: 500; letter-spacing:-0.1px;}
+.r-amt   { font-size:15px; font-weight:700; color:var(--text); text-align:right; white-space:nowrap; letter-spacing:-0.2px;}
+
+.tip-btn { background: none; border: none; cursor: pointer; color: #F04438; display: flex; align-items: center; justify-content: center; padding: 0; transition: transform var(--dur) var(--ease); outline: none; }
+.tip-btn:hover, .tip-btn:active { transform: scale(1.1); }
+
+/* 물가상승 시뮬레이션 박스 */
+.inflation-box { background: #FFFFFF; border: 1px solid #FFEDD5; border-radius: var(--radius); padding: 24px; margin: 0 24px; box-shadow: var(--shadow-card); }
+.inf-title { font-size:16px; font-weight:800; color:#E67E22; margin-bottom:16px; letter-spacing:-0.3px; display:flex; align-items:center; gap:8px;}
+.inf-row { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom: 1px solid #F2F4F6; }
+.inf-row:last-child { border-bottom: none; padding-bottom: 0; }
+.inf-label { font-size: 15px; color: var(--text); font-weight: 600; }
+.inf-amt { font-size: 18px; font-weight: 800; }
+
+/* 상조 제안 CTA 박스 (단일화 적용) */
+.sangjo-cta-box { background: linear-gradient(135deg, #E8F0FF 0%, #D1E0FF 100%); border-radius: var(--radius); padding: 24px; margin: 0 24px; box-shadow: var(--shadow-card); border: 1px solid #BACFFF; }
+.s-cta-title { font-size: 18px; color: var(--text); line-height: 1.45; margin-bottom: 16px; letter-spacing: -0.3px; }
+.s-cta-title strong { color: var(--primary); font-weight: 800; }
+.sj-detail-box { background: #ffffff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); margin-top: 0; }
+.sj-d-title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.sj-d-title { font-size: 18px; font-weight: 800; color: var(--text); }
+.sj-d-badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+.sj-d-badge.blue { background: #E8F0FF; color: var(--primary); }
+.sj-d-price { font-size: 24px; font-weight: 800; color: var(--primary); margin-bottom: 12px; letter-spacing: -0.5px; }
+.sj-d-desc { line-height: 1.6; font-size: 14px; color: var(--text2); margin-bottom: 16px; word-break: keep-all; }
+.sj-d-check { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; color: var(--text2); margin-bottom: 8px; font-weight: 500; word-break: keep-all; }
+.sj-d-check:last-child { margin-bottom: 0; }
+.sj-d-check::before { content: '✓'; color: var(--good); font-weight: 800; }
+
+.total-row { display:flex; justify-content:space-between; align-items:center; background:var(--primary); color:#fff; border-radius:var(--radius); padding:22px 24px; gap:12px; margin: 0 24px; box-shadow: var(--shadow-button); }
+.total-label  { font-size:17px; font-weight:600; }
+.total-amount { font-size:26px; font-weight:900; letter-spacing:-0.7px; white-space:nowrap; }
+
+/* 혜택 토글 */
+details.toggle-result { background:var(--card); border:none; border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow-card); margin: 0 24px; }
+details.toggle-result summary { padding:18px 20px; font-size:15px; font-weight:700; cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; user-select:none; color: var(--text); }
+details.toggle-result summary::-webkit-details-marker { display:none; }
+.toggle-icon { color: var(--text3); display: flex; align-items: center; justify-content: center; transition: transform 0.3s var(--ease); }
+details.toggle-result[open] .toggle-icon { transform: rotate(-90deg); }
+.toggle-body { padding:0 20px 20px; font-size: 14px; color: var(--text2); line-height: 1.6; word-break: keep-all; }
+
+.benefit-check { display:flex; align-items:center; gap:14px; cursor:pointer; font-size:15px; font-weight:700; padding:8px 0; letter-spacing:-0.1px;}
+.benefit-check input { width:22px; height:22px; accent-color:var(--primary); cursor:pointer; }
+.benefit-desc  { font-size:13px; color:var(--text2); line-height:1.6; margin-top:4px; padding-left:36px; font-weight: 400; letter-spacing: -0.1px;}
+.benefit-disclaimer { font-size:12px; color:var(--text3); margin-top:10px; line-height:1.5; font-weight: 400;}
+
+.result-note { background: #E8F0FF; border-radius: var(--radius-sm); padding: 16px 20px; margin: 0 24px; font-size: 14px; color: var(--primary); font-weight: 500; line-height: 1.6; text-align: left; }
+
+/* 하단 고정 스티키 바 CSS */
+.cta-sticky-footer {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px; z-index: 2000;
+  background: linear-gradient(180deg, rgba(242, 244, 246, 0) 0%, #F2F4F6 15%, #F2F4F6 100%);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  padding: 12px 24px 24px; display: flex; flex-direction: column; gap: 10px;
+  border-top: 1px solid rgba(0,0,0,0.05);
+}
+.cta-row-buttons { display: flex; gap: 10px; width: 100%; }
+.cta-btn-half {
+  flex: 1; height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border-radius: var(--radius-sm); font-size: 16px; font-weight: 700; text-decoration: none;
+  transition: all var(--dur) var(--ease); box-shadow: var(--shadow-card);
+}
+.cta-tel-accent { background: var(--primary); color: #fff; box-shadow: var(--shadow-button); }
+.cta-tel-accent:active { transform: scale(0.97); opacity: 0.95; }
+.cta-web-accent { background: #191F28; color: #fff; }
+.cta-web-accent:active { transform: scale(0.97); opacity: 0.95; }
+.share-btn { width: 100%; height: 50px; background: #ffffff; color: var(--text2); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 15px; font-weight: 700; cursor: pointer; transition: all var(--dur) var(--ease); box-shadow: var(--shadow-card); }
+.share-btn:active { background: #F9FAFB; transform: scale(0.98); }
+.cta-reset-link { background: transparent; color: var(--text3); border: none; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; margin-top: 2px; align-self: center; }
+</style>
+</head>
+<body>
+<div id="app">
+
+<div class="screen active" id="s-intro">
+  <div class="petal-container bg"><div class="petal p1"></div><div class="petal p2"></div><div class="petal p3"></div><div class="petal p4"></div><div class="petal p5"></div><div class="petal p6"></div><div class="petal p7"></div></div>
+  <div class="intro-wrap">
+    <div class="intro-content-z">
+      <div class="intro-brand-logo"><img src="https://img2.stibee.com/124812_3456009_1782192489782792792.png" alt="아정당 상조"></div>
+      <div class="intro-title-card">
+        <div class="intro-title-text">
+          <div style="margin-top: auto; margin-bottom: auto;">
+            <div class="intro-title">장례 비용 계산기</div>
+            <div class="intro-sub">평균 장례 비용 1,500만 원..<br>미리 확인하고 아껴보세요.</div>
+          </div>
+          <div class="intro-thin">준비없이 장례를 맞이할 경우<br>수백만 원 이상의 추가 비용이 발생할 수 있습니다.</div>
+        </div>
+      </div>
+      <button class="primary-btn" onclick="nav('s-calculator')">내 예상 비용 계산하기 →</button>
+      <div class="intro-meta">무료 · 개인정보 입력 불필요 · 1분 소요</div>
+      
+      <div class="intro-info-text">
+        <div class="ii-title-row">🔍 장례 비용 구성</div>
+        <div class="ii-section">
+          <div class="ii-sec-title"><span class="ct-num">01</span> 장례식장 비용</div>
+          <div class="ii-sec-desc">빈소 이용료, 음식비, 제단 장식, 소모품 등 현장에서 직접 지불하는 비용이에요. 조문객 수에 따라 크게 달라져요.</div>
+          <div style="display: flex; align-items: flex-start; gap: 6px; margin-top: 10px;">
+            <span style="flex-shrink: 0; font-size: 13px;">💡</span>
+            <div style="font-size: 13px; color: var(--text2); line-height: 1.55; word-break: keep-all;"><span style="color: var(--primary); font-weight: 700;">계산기 Tip)</span> 내게 맞는 조문객 수를 선택하시면, 결과 페이지에서 조문객 수에 따른 빈소 이용료, 예상 음식비, 기타 비용(염습•입관비, 영정사진 등)들을 확인하실 수 있습니다.</div>
+          </div>
+        </div>
+        <div class="ii-section">
+          <div class="ii-sec-title"><span class="ct-num">02</span> 상조 서비스 비용</div>
+          <div class="ii-sec-desc">수의와 관, 장례 인력, 이송 차량 등이 포함돼요. 미리 가입해두면 고정된 금액으로 현장에서의 추가 부담을 막을 수 있어요.</div>
+          <div style="display: flex; align-items: flex-start; gap: 6px; margin-top: 10px;">
+            <span style="flex-shrink: 0; font-size: 13px;">💡</span>
+            <div style="font-size: 13px; color: var(--text2); line-height: 1.55; word-break: keep-all;"><span style="color: var(--primary); font-weight: 700;">계산기 Tip)</span> 가입 상품에 따라 제공되는 서비스가 다름으로, 비용 확인 후 상담을 신청해보세요!</div>
+          </div>
+        </div>
+        <div class="ii-section">
+          <div class="ii-sec-title"><span class="ct-num">03</span> 장지 비용</div>
+          <div class="ii-sec-desc">화장 후 고인을 모실 장소 비용이에요. 공설과 사설의 차이가 수십 배에 달해 미리 정해두는 것이 중요해요.</div>
+          <div style="display: flex; align-items: flex-start; gap: 6px; margin-top: 10px;">
+            <span style="flex-shrink: 0; font-size: 13px;">💡</span>
+            <div style="font-size: 13px; color: var(--text2); line-height: 1.55; word-break: keep-all;"><span style="color: var(--primary); font-weight: 700;">계산기 Tip)</span> 장지 단계에서 더 정확한 설명을 확인해보세요!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="petal-container fg"><div class="petal p8"></div><div class="petal p9"></div><div class="petal p10"></div><div class="petal p11"></div><div class="petal p12"></div></div>
+</div>
+
+<div class="screen" id="s-calculator">
+  <div class="topbar">
+    <div class="topbar-row">
+      <div class="progress-wrap">
+        <div class="progress-meta"><span>빠른 견적 계산</span><span>1/1</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="screen-content">
+
+    <div class="q-section">
+      <div class="q-label">01. 지역</div>
+      <div class="q-title">장례를 치를 지역을 선택해주세요</div>
+      <select id="region-select" class="custom-select" required onchange="selectRegion(this)">
+        <option value="" disabled selected>지역을 선택해 주세요</option>
+        <option value="seoul">서울</option>
+        <option value="gyeonggi">경기</option>
+        <option value="incheon">인천</option>
+        <option value="busan">부산</option>
+        <option value="outside">그 외 지역 (준비 중 / 서울 임시 계산)</option>
+      </select>
+    </div>
+
+    <div class="q-section">
+      <div class="q-label">02. 조문객</div>
+      <div class="q-title">예상 조문객은 몇 분 정도인가요?</div>
+      <div class="options">
+        <div class="opt-card" data-key="mourners" data-value="0" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">무빈소 (0명)</div><div class="opt-desc">가족장</div></div><div class="opt-check">✓</div></div>
+        <div class="opt-card" data-key="mourners" data-value="50" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">50명 미만</div><div class="opt-desc">20~30평 권장</div></div><div class="opt-check">✓</div></div>
+        <div class="opt-card" data-key="mourners" data-value="100" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">약 100명 <span class="badge-recommend">추천</span></div><div class="opt-desc">40~50평 권장</div></div><div class="opt-check">✓</div></div>
+        <div class="opt-card" data-key="mourners" data-value="150" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">약 150명 <span class="badge-recommend">추천</span></div><div class="opt-desc">50~70평 권장</div></div><div class="opt-check">✓</div></div>
+        <div class="opt-card" data-key="mourners" data-value="200" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">약 200명</div><div class="opt-desc">70~80평 권장</div></div><div class="opt-check">✓</div></div>
+        <div class="opt-card" data-key="mourners" data-value="300" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">약 300명 이상</div><div class="opt-desc">100평 이상 권장</div></div><div class="opt-check">✓</div></div>
+      </div>
+    </div>
+
+    <div class="q-section">
+      <div class="q-label">03. 제단 장식</div>
+      <div class="q-title">제단 꽃 장식은 어느 수준으로 할까요?</div>
+      <div class="disabled-notice" id="notice-altar">※ 무빈소(가족장) 진행 시 제단 장식은 생략되어 선택하실 수 없습니다.</div>
+      <div class="options">
+        <div class="opt-card" data-key="altar" data-value="standard" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">일반형</div><div class="opt-desc">기본 꽃 장식</div></div><div class="opt-check">✓</div></div>
+        <div class="opt-card" data-key="altar" data-value="premium" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">프리미엄형</div><div class="opt-desc">고급 꽃 장식</div></div><div class="opt-check">✓</div></div>
+      </div>
+    </div>
+
+    <div class="q-section">
+      <div class="q-label">04. 제사상</div>
+      <div class="q-title">제사상은 어떻게 준비하실까요?</div>
+      <div class="disabled-notice" id="notice-jesa">※ 무빈소(가족장) 진행 시 제사상은 생략되어 선택하실 수 없습니다.</div>
+      <div class="options">
+        <div class="opt-card" data-key="jesa" data-value="none" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">제사 없음</div><div class="opt-desc">기독교 등</div></div><div class="opt-check">✓</div></div>
+        <div class="opt-card" data-key="jesa" data-value="basic" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">기본형</div><div class="opt-desc">10가지 내외 제수</div></div><div class="opt-check">✓</div></div>
+        <div class="opt-card" data-key="jesa" data-value="standard" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">일반형</div><div class="opt-desc">15가지 내외 제수</div></div><div class="opt-check">✓</div></div>
+        <div class="opt-card" data-key="jesa" data-value="premium" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">고급형</div><div class="opt-desc">20가지 이상 제수</div></div><div class="opt-check">✓</div></div>
+      </div>
+    </div>
+
+    <div class="q-section">
+      <div class="q-label">05. 장지</div>
+      <div class="q-title">화장 후 어떻게 모실 예정인가요?</div>
+      <div class="options">
+        <div class="opt-card" data-key="burial" data-value="public" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">공설 시설</div><div class="opt-desc">시립/도립 봉안당 등</div></div><div class="opt-check">✓</div></div>
+        <div class="opt-card" data-key="burial" data-value="private" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">사설 시설</div><div class="opt-desc">민간 봉안당/수목장</div></div><div class="opt-check">✓</div></div>
+        <div class="opt-card" data-key="burial" data-value="already" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">이미 장지가 있어요</div><div class="opt-desc">부부 봉안 등</div></div><div class="opt-check">✓</div></div>
+        <div class="opt-card" data-key="burial" data-value="unknown" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">아직 모르겠어요</div><div class="opt-desc">상담 후 결정</div></div><div class="opt-check">✓</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="screen-nav">
+    <div class="price-ticker">
+      <div class="ticker-label">현재까지의 예상 비용</div>
+      <div class="ticker-val ticker-v">약 0원</div>
+    </div>
+    <div class="nav-buttons">
+      <button class="prev-btn" onclick="navBack('s-intro')">←</button>
+      <button class="next-btn" id="btn-calc-result" disabled onclick="goToResult()">결과 확인하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="s-result">
+  <div class="topbar">
+    <div class="topbar-row">
+      <button class="prev-btn small" onclick="navBack('s-calculator')">←</button>
+      <div class="progress-wrap">
+        <div class="progress-meta"><span>결과</span><span id="result-top-region">서울 평균 기준</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="result-hero">
+    <a href="https://raojbd.github.io/funeral_calculator-ver.4/" class="hero-recalc-btn">더 정확하게 계산하기 〉</a>
+    <div class="result-eyebrow">상조 미가입 시 예상 총비용</div>
+    <div class="result-amount-old" id="r-total-old">—</div>
+    <div class="result-eyebrow" style="margin-top: 12px; color: #FFF; font-weight: 700;">아정당 상조 가입 시 예상 총비용</div>
+    <div class="result-amount" id="r-total">—</div>
+    <div class="result-sub" id="result-sub-desc">서울 평균 기준 · 3일장 · 61개 기관 데이터 반영</div>
+  </div>
+
+  <div class="result-body">
+    
+    <div class="sangjo-cta-box">
+      <div class="s-cta-title">이 부담스러운 장례 비용,<br><strong>아정당 상조로 확실하게 줄여보세요.</strong></div>
+      <div class="sj-detail-box">
+        <div class="sj-d-title-row"><span class="sj-d-title" id="sj-rec-title">추천 플랜</span><span class="sj-d-badge blue">순수상조 플랜</span></div>
+        <div class="sj-d-price" id="sj-rec-price">—</div>
+        <div class="sj-d-desc" id="sj-rec-desc">상세 혜택 및 설명은 상담을 통해 자세히 안내해 드립니다.</div>
+        <div class="sj-d-check">언제든 100% 해약 가능</div><div class="sj-d-check">물가 상승과 무관한 고정 장례비</div><div class="sj-d-check">장례인력 및 용품 제공</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="r-section">항목별 예상 비용 <span style="text-transform:none; color:var(--text3); font-weight:500; font-size:13px; margin-left:4px;">(내가 선택한 조건)</span></div>
+      <div class="result-card">
+        <div class="r-group-title">장례식장 비용</div>
+        <div class="r-row"><div class="r-label" id="lbl-facility">빈소 이용료</div><div class="r-amt" id="r-facility">—</div></div>
+        <div class="r-row"><div class="r-label" id="lbl-food">음식비</div><div class="r-amt" id="r-food">—</div></div>
+        <div class="r-row"><div class="r-label" id="lbl-altar">제단 장식</div><div class="r-amt" id="r-altar-cost">—</div></div>
+        <div class="r-row"><div class="r-label" id="lbl-jesa">제사 비용</div><div class="r-amt" id="r-jesa-cost">—</div></div>
+        <div class="r-row"><div class="r-label">기타 (소모품 등)</div><div class="r-amt" id="r-misc">—</div></div>
+        
+        <hr class="r-divider">
+        
+        <div class="r-group-title" style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="display:flex; align-items:center; gap:6px;">
+            아정당 상조 플랜
+            <button class="tip-btn" onclick="toggleTooltip()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></button>
+          </span>
+          <span style="color:var(--primary); font-size:15px; font-weight:700;" id="r-onsite-cost">—</span>
+        </div>
+        <div id="lbl-onsite-title" style="font-size: 13px; color: var(--text2); margin-top:-8px; margin-bottom: 8px;">추천 플랜 금액</div>
+        <div id="onsite-tooltip" style="display:none; background: #F2F4F6; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: var(--text2); line-height: 1.5; margin-bottom: 12px; word-break: keep-all;">
+          상조 없이 진행하면 수의•관•장례 인력을 현장에서 각각 계약해야 해요. 아정당 상조로 미리 준비하면 이 불필요한 현장 발생 비용을 막을 수 있습니다.
+        </div>
+        
+        <hr class="r-divider">
+        
+        <div class="r-group-title">장지 비용</div>
+        <div class="r-row"><div class="r-label" id="lbl-burial-title">화장 + 봉안</div><div class="r-amt" id="r-burial">—</div></div>
+      </div>
+    </div>
+
+    <div class="total-row">
+      <div class="total-label">예상 총비용</div>
+      <div class="total-amount" id="r-total2">—</div>
+    </div>
+
+    <details class="toggle-box toggle-result" style="margin-bottom: 20px; margin-top: 16px;">
+      <summary>추가 혜택 확인하기 (기초생활수급자 · 국가유공자)<span class="toggle-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></span></summary>
+      <div class="toggle-body">
+        <div style="font-size:13px; color:var(--primary); font-weight:600; margin-bottom:14px; letter-spacing:-0.2px;">해당하는 항목을 선택하시면 할인이 적용된 최종 비용을 바로 확인하실 수 있어요.</div>
+        <div><label class="benefit-check"><input type="checkbox" id="b-basic" onchange="recalc(false)">기초생활수급자</label><div class="benefit-desc">공설 화장장 및 공설 봉안당 이용 시 이용료 감면 혜택이 적용돼요. 지자체마다 다르나 30~100% 감면되는 경우가 많아요.</div></div>
+        <div style="margin-top: 12px;"><label class="benefit-check"><input type="checkbox" id="b-veteran" onchange="recalc(false)">국가유공자</label><div class="benefit-desc">국가보훈처에 등록된 국가유공자 본인과 배우자는 국립묘지(현충원, 호국원 등) 안장 자격이 있으며, 일반 공설 시설 이용 시 감면 혜택이 적용될 수 있어요.</div></div>
+        <div class="benefit-disclaimer">※ 지자체·시설별로 감면 범위가 다를 수 있어요. 정확한 확인은 상담을 통해 안내해드려요.</div>
+      </div>
+    </details>
+
+    <div class="inflation-box" id="inflation-box" style="display:none;">
+      <div class="inf-title">시간이 지날수록 비용은 계속 오릅니다</div>
+      <div class="inf-row"><div class="inf-label">올해 기준 예상 비용</div><div class="inf-amt" id="inf-current">—</div></div>
+      <div class="inf-row" style="background: #FFF4E6; padding: 16px; border-radius: 12px; margin-top: 8px; border-bottom: none; display:flex; flex-direction:column; gap:8px; align-items: flex-start;">
+        <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+          <div class="inf-label" style="color: #D35400;">10년 뒤 예상 비용 (약 20%↑)</div>
+          <div class="inf-amt" style="color: #D35400;" id="inf-future">—</div>
+        </div>
+        <div style="font-size: 13px; color: #D35400; font-weight: 600; background: #fff; padding: 6px 10px; border-radius: 6px; align-self: flex-end; box-shadow: 0 2px 4px rgba(211,84,0,0.1);">미리 준비하면 약 <span id="inf-diff">—</span> 절약!</div>
+      </div>
+      <div style="font-size: 13px; color: var(--text3); margin-top: 12px; line-height: 1.5;">※ 통계청 자료 기준, 최근 10년간 실제 소비자물가 상승률(약 20%)을 반영한 수치입니다. 상조에 미리 가입해두면 이런 물가 상승을 방어하고, 10년 뒤에도 현재 비용 그대로 장례를 치를 수 있습니다.</div>
+    </div>
+
+    <div class="result-note">※ 위 금액은 대략적인 예상 비용입니다. 보다 정확한 장례 비용과 절차는 전문 상담을 통해 확인해 보세요.</div>
+
+    <div class="cta-sticky-footer">
+      <div class="cta-row-buttons">
+        <a class="cta-btn-half cta-tel-accent" href="tel:050803200463">전화 상담하기</a>
+        <a class="cta-btn-half cta-web-accent" href="https://ajdsangjo.channel.io/home">채팅 상담하기</a>
+      </div>
+      <button class="share-btn" onclick="shareResult()">🔗 계산 결과 가족에게 공유하기</button>
+      <button class="cta-reset-link" onclick="resetAll()">처음으로 돌아가기</button>
+    </div>
+
+  </div>
+</div>
+
+</div><script>
+/* ── STATE ── */
+const state = { region:null, mourners:null, altar:null, jesa:null, burial:null };
+
+function getRegionKey() { return state.region === 'outside' ? 'seoul' : (state.region || 'seoul'); }
+
+/* ── COST TABLES ── */
+const C = {
+  facility: {
+    seoul:    { '0':1015000, '50':1560000, '100':3159000, '150':5100000, '200':6459000, '300':11058000 },
+    gyeonggi: { '0':825000,  '50':2100000, '100':2250000, '150':2780000, '200':2500000, '300':3500000 },
+    incheon:  { '0':940000,  '50':2000000, '100':2600000, '150':2940000, '200':3000000, '300':4000000 },
+    busan:    { '0':900000,  '50':900000,  '100':1400000, '150':1650000, '200':2080000, '300':3000000 }
+  },
+  food: {
+    seoul:    { '0':0, '50':1670000, '100':2350000, '150':3040000, '200':3720000, '300':5080000 },
+    gyeonggi: { '0':0, '50':1670000, '100':2350000, '150':3040000, '200':3720000, '300':5080000 },
+    incheon:  { '0':0, '50':1530000, '100':2150000, '150':2780000, '200':3400000, '300':4640000 },
+    busan:    { '0':0, '50':1670000, '100':2350000, '150':3040000, '200':3720000, '300':5080000 }
+  },
+  misc: {
+    seoul:    { '0':0, '50':1015000, '100':1015000, '150':1015000, '200':1015000, '300':1015000 },
+    gyeonggi: { '0':0, '50':825000,  '100':825000,  '150':825000,  '200':825000,  '300':825000 },
+    incheon:  { '0':0, '50':940000,  '100':940000,  '150':940000,  '200':940000,  '300':940000 },
+    busan:    { '0':0, '50':900000,  '100':900000,  '150':900000,  '200':900000,  '300':900000 }
+  },
+  altarFlower: {
+    seoul:    { standard:685000, premium:1546000 },
+    gyeonggi: { standard:650000, premium:1050000 },
+    incheon:  { standard:850000, premium:1200000 },
+    busan:    { standard:600000, premium:1100000 }
+  },
+  jesa: {
+    seoul:    { none:0, basic:600000, standard:750000, premium:1020000 },
+    gyeonggi: { none:0, basic:600000, standard:750000, premium:1020000 },
+    incheon:  { none:0, basic:600000, standard:750000, premium:1020000 },
+    busan:    { none:0, basic:600000, standard:750000, premium:1020000 }
+  },
+  onsiteCost: {
+    seoul: 6770000, gyeonggi: 4000000, incheon: 4000000, busan: 4000000
+  },
+  sangjoPlans: {
+    '0': { title: '99만 원 상조 플랜', price: 990000 },
+    '50': { title: '99만 원 상조 플랜', price: 990000 },
+    '100': { title: '250만 원 상조 플랜', price: 2500000 },
+    '150': { title: '250만 원 상조 플랜', price: 2500000 },
+    '200': { title: 'VIP1 (450만 원) 상조 플랜', price: 4500000 },
+    '300': { title: 'VIP1 (450만 원) 상조 플랜', price: 4500000 }
+  },
+  burial: {
+    'seoul-public':    { crem:150000, bur:500000  }, 'seoul-private':   { crem:150000, bur:2000000 }, 'seoul-already':   { crem:150000, bur:0 },
+    'gyeonggi-public': { crem:80000,  bur:500000  }, 'gyeonggi-private':{ crem:80000,  bur:2000000 }, 'gyeonggi-already':{ crem:80000,  bur:0 },
+    'incheon-public':  { crem:80000,  bur:500000  }, 'incheon-private': { crem:80000,  bur:2000000 }, 'incheon-already': { crem:80000,  bur:0 },
+    'busan-public':    { crem:100000, bur:500000  }, 'busan-private':   { crem:100000, bur:2000000 }, 'busan-already':   { crem:100000, bur:0 },
+    'unknown':         { crem:0,      bur:0       }
+  }
+};
+
+/* ── TOOLTIP TOGGLE ── */
+function toggleTooltip() {
+  const tip = document.getElementById('onsite-tooltip');
+  if (tip) tip.style.display = tip.style.display === 'none' ? 'block' : 'none';
+}
+
+/* ── NAVIGATION ── */
+function nav(id) {
+  const prev = document.querySelector('.screen.active');
+  if (prev) prev.classList.remove('active','going-back');
+  const next = document.getElementById(id);
+  next.classList.remove('going-back');
+  void next.offsetWidth;
+  next.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function navBack(id) {
+  const prev = document.querySelector('.screen.active');
+  if (prev) prev.classList.remove('active','going-back');
+  const next = document.getElementById(id);
+  next.classList.add('going-back','active');
+  window.scrollTo(0,0);
+}
+
+/* ── SELECTION ── */
+function selectRegion(el) {
+  state.region = el.value;
+  updateNextBtn();
+  updateTicker();
+}
+
+function selectOpt(el) {
+  const key = el.dataset.key;
+  const val = el.dataset.value;
+
+  state[key] = val;
+
+  // 무빈소(0명) 선택 시 제단, 제사 비활성화 처리
+  if (key === 'mourners') {
+    const isZero = (val === '0');
+    const altarCards = document.querySelectorAll('[data-key="altar"]');
+    const jesaCards = document.querySelectorAll('[data-key="jesa"]');
+    
+    if (isZero) {
+      altarCards.forEach(c => { c.classList.add('disabled'); c.classList.remove('selected'); });
+      jesaCards.forEach(c => { c.classList.add('disabled'); c.classList.remove('selected'); });
+      state.altar = 'none'; // 무빈소는 내부적으로 없는 것으로 취급
+      state.jesa = 'none';
+      document.getElementById('notice-altar').style.display = 'block';
+      document.getElementById('notice-jesa').style.display = 'block';
+    } else {
+      altarCards.forEach(c => c.classList.remove('disabled'));
+      jesaCards.forEach(c => c.classList.remove('disabled'));
+      // 무빈소에서 다른 걸로 바꿀 때, 기존 선택이 없으면 초기화
+      if (state.altar === 'none') state.altar = null;
+      if (state.jesa === 'none') state.jesa = null;
+      document.getElementById('notice-altar').style.display = 'none';
+      document.getElementById('notice-jesa').style.display = 'none';
+    }
+  }
+
+  // UI Selection Update
+  const parent = el.closest('.options');
+  if (parent) parent.querySelectorAll('.opt-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+
+  updateNextBtn();
+  updateTicker();
+}
+
+function updateNextBtn() {
+  const btn = document.getElementById('btn-calc-result');
+  if (!btn) return;
+  
+  let isValid = state.region && state.mourners && state.burial;
+  if (state.mourners !== '0') {
+    isValid = isValid && state.altar && state.jesa;
+  }
+  
+  btn.disabled = !isValid;
+}
+
+/* ── FORMAT ── */
+function fmt(n) { return n === 0 ? '0원' : n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,',') + '원'; }
+
+/* ── TICKER ANIMATION ── */
+let tickerFrom = 0, tickerRaf = null;
+function animateTicker(target) {
+  const from = tickerFrom, startTime = performance.now(), duration = 650;
+  if (tickerRaf) cancelAnimationFrame(tickerRaf);
+  function step(now) {
+    const elapsed = Math.min(now - startTime, duration);
+    const eased = 1 - Math.pow(1 - elapsed/duration, 3);
+    const current = Math.floor(from + (target - from) * eased);
+    document.querySelectorAll('.ticker-v').forEach(el => el.textContent = current === 0 ? '약 0원' : '약 ' + fmt(current) + '~');
+    if (elapsed < duration) tickerRaf = requestAnimationFrame(step);
+    else tickerFrom = target;
+  }
+  tickerRaf = requestAnimationFrame(step);
+}
+
+function animateResultTotal(id, endValue) {
+  const obj = document.getElementById(id);
+  if (!obj) return;
+  const duration = 1200; let startTimestamp = null;
+  const step = (timestamp) => {
+    if (!startTimestamp) startTimestamp = timestamp;
+    const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 4); 
+    const current = Math.floor(endValue * ease);
+    obj.innerHTML = (id === 'r-total-old' ? '' : '약 ') + fmt(current);
+    if (progress < 1) window.requestAnimationFrame(step);
+    else obj.innerHTML = (id === 'r-total-old' ? '' : '약 ') + fmt(endValue);
+  };
+  window.requestAnimationFrame(step);
+}
+
+/* ── PARTIAL CALC ── */
+function calcPartial() {
+  let total = 0;
+  const reg = getRegionKey();
+  const m = state.mourners;
+  
+  if (m) {
+    total += C.facility[reg][m] + C.food[reg][m] + C.misc[reg][m];
+    if (m !== '0') {
+      if (state.altar && state.altar !== 'none') total += C.altarFlower[reg][state.altar];
+      if (state.jesa && state.jesa !== 'none') total += C.jesa[reg][state.jesa];
+    }
+  }
+  
+  if (state.burial && state.burial !== 'unknown') {
+    const bKey = reg + '-' + state.burial;
+    if (C.burial[bKey]) total += C.burial[bKey].crem + C.burial[bKey].bur;
+  }
+  return total === 0 ? null : total;
+}
+
+function updateTicker() {
+  const val = calcPartial();
+  if (val !== null) animateTicker(val);
+  else {
+    if (tickerRaf) { cancelAnimationFrame(tickerRaf); tickerRaf = null; }
+    document.querySelectorAll('.ticker-v').forEach(el => el.textContent = '약 0원');
+    tickerFrom = 0;
+  }
+}
+
+/* ── FULL RECALC ── */
+function recalc(isInit = false) {
+  const m = state.mourners;
+  const reg = getRegionKey();
+  const basicD   = document.getElementById('b-basic')?.checked;
+  const veteranD = document.getElementById('b-veteran')?.checked;
+
+  const facility = C.facility[reg][m];
+  const food     = C.food[reg][m];
+  let misc       = C.misc[reg][m];
+  
+  const altarCost = (m !== '0' && state.altar && state.altar !== 'none') ? C.altarFlower[reg][state.altar] : 0;
+  const jesaCost  = (m !== '0' && state.jesa && state.jesa !== 'none') ? C.jesa[reg][state.jesa] : 0;
+
+  const bKey = (state.burial && state.burial !== 'unknown') ? (reg + '-' + state.burial) : 'unknown';
+  let crem = C.burial[bKey] ? C.burial[bKey].crem : 0;
+  let bur  = C.burial[bKey] ? C.burial[bKey].bur : 0;
+
+  if (basicD) {
+    crem = 0;
+    if (bKey.includes('public')) bur = Math.round(bur * 0.5);
+  } else if (veteranD) {
+    crem = Math.round(crem * 0.5);
+    if (bKey.includes('public')) bur = Math.round(bur * 0.5);
+  }
+
+  const burialTotal = crem + bur;
+  
+  // 현장 발생 비용 계산 (무빈소는 200만 원, 그 외는 지역별 상수값 적용)
+  const dynamicSangjoNone = (m === '0') ? 2000000 : (C.onsiteCost[reg] || 4000000); 
+  const displayTotalOld = facility + food + misc + altarCost + jesaCost + burialTotal + dynamicSangjoNone;
+
+  // 맞춤 상조 추천 플랜 적용 금액
+  const recPlan = C.sangjoPlans[m] || { title: '상담 후 안내', price: 0 };
+  const displayTotalNew = facility + food + misc + altarCost + jesaCost + burialTotal + recPlan.price;
+
+  if (isInit) {
+    animateResultTotal('r-total-old', displayTotalOld);
+    animateResultTotal('r-total', displayTotalNew);
+    animateResultTotal('r-total2', displayTotalNew);
+  } else {
+    set('r-total-old', fmt(displayTotalOld));
+    set('r-total', '약 ' + fmt(displayTotalNew));
+    set('r-total2', '약 ' + fmt(displayTotalNew));
+  }
+  
+  if (state.region === 'gyeonggi') { set('result-top-region', '경기 평균 기준'); set('result-sub-desc', '경기 평균 기준 · 3일장 · 185개 기관 데이터 반영'); }
+  else if (state.region === 'incheon') { set('result-top-region', '인천 평균 기준'); set('result-sub-desc', '인천 평균 기준 · 3일장 · 35개 기관 데이터 반영'); }
+  else if (state.region === 'busan') { set('result-top-region', '부산 평균 기준'); set('result-sub-desc', '부산 평균 기준 · 3일장 · 55개 기관 데이터 반영'); }
+  else { set('result-top-region', '서울 평균 기준'); set('result-sub-desc', '서울 평균 기준 · 3일장 · 61개 기관 데이터 반영'); }
+
+  const regionMap  = { seoul:'서울', gyeonggi:'경기', incheon:'인천', busan:'부산', outside:'그 외 지역' };
+  const mournerMap = { '0':'무빈소', '50':'50명 미만', '100':'약 100명', '150':'약 150명', '200':'약 200명', '300':'약 300명 이상' };
+  const altarMap   = { standard:'일반형', premium:'프리미엄형' };
+  const jesaMap    = { none:'제사 없음', basic:'기본형', standard:'일반형', premium:'고급형' };
+  const burialMap  = { public:'공설 시설', private:'사설 시설', already:'이미 장지 있음', unknown:'미정' };
+  
+  const rName = regionMap[state.region] || '';
+  const mName = mournerMap[state.mourners] || '';
+  const aName = m !== '0' ? (altarMap[state.altar] || '선택 안 함') : '해당 없음';
+  const jName = m !== '0' ? (jesaMap[state.jesa] || '선택 안 함') : '해당 없음';
+  const bName = burialMap[state.burial] || '';
+
+  const lblFmt = (text) => `<span style="color:var(--text3); font-size:12px; font-weight:500; margin-left:6px;">(${text})</span>`;
+
+  // CTA 추천 플랜 문구 업데이트
+  set('sj-rec-title', recPlan.title);
+  set('sj-rec-price', fmt(recPlan.price));
+  document.getElementById('lbl-onsite-title').innerHTML = `추천 플랜 <span style="color:var(--text3); font-size:12px; font-weight:500; margin-left:6px;">(${recPlan.title})</span>`;
+
+  set('lbl-facility', `빈소 이용료 ${lblFmt(rName + ', ' + mName)}`);
+  set('lbl-food', `음식비 ${lblFmt(rName + ', ' + mName)}`);
+  set('lbl-altar', `제단 장식 ${lblFmt(aName)}`);
+  set('lbl-jesa', `제사 비용 ${lblFmt(jName)}`);
+  set('lbl-burial-title', `화장 + 봉안 ${lblFmt(bName)}`);
+
+  set('r-facility',    '약 ' + fmt(facility));
+  set('r-food',        '약 ' + fmt(food));
+  set('r-altar-cost',  m !== '0' ? '약 ' + fmt(altarCost) : '해당 없음');
+  set('r-jesa-cost',   m !== '0' ? '약 ' + fmt(jesaCost) : '해당 없음');
+  set('r-misc',        '약 ' + fmt(misc));
+  set('r-onsite-cost', '약 ' + fmt(recPlan.price));
+  set('r-burial',      state.burial === 'unknown' ? '상담 후 안내' : '약 ' + fmt(burialTotal));
+
+  const infBox = document.getElementById('inflation-box');
+  infBox.style.display = 'block';
+  
+  const futureCost = Math.floor(displayTotalNew * 1.2);
+  set('inf-current', '약 ' + fmt(displayTotalNew));
+  set('inf-future', '약 ' + fmt(futureCost)); 
+  set('inf-diff', fmt(futureCost - displayTotalNew));
+}
+
+function set(id, html) { const el = document.getElementById(id); if (el) el.innerHTML = html; }
+
+function goToResult() {
+  recalc(true); 
+  nav('s-result');
+}
+
+/* ── 결과 공유하기 기능 ── */
+function shareResult() {
+  const totalAmtText = document.getElementById('r-total').textContent || '확인 불가';
+  const regionMap  = { seoul:'서울', gyeonggi:'경기', incheon:'인천', busan:'부산', outside:'그 외 지역' };
+  const mournerMap = { '0':'무빈소', '50':'50명 미만', '100':'약 100명', '150':'약 150명', '200':'약 200명', '300':'약 300명 이상' };
+  const regionText = regionMap[state.region] || '미정';
+  const mournerText = mournerMap[state.mourners] || '미정';
+  
+  const baseUrl = window.location.href.split('?')[0];
+  const shareText = `[장례 비용 계산 결과 | 아정당 상조]\n\n내가 선택한 조건(${regionText}, ${mournerText})의 예상 총비용은 [${totalAmtText}] 입니다.\n미리 확인하고 아껴보세요!\n\n🔗 장례 비용 직접 계산해보기:`;
+  
+  if (navigator.share) {
+    navigator.share({ title: "[장례 비용 계산 결과 | 아정당 상조]", text: shareText, url: baseUrl }).catch(err => console.log(err));
+  } else {
+    const textarea = document.createElement('textarea');
+    textarea.value = shareText + "\n" + baseUrl;
+    document.body.appendChild(textarea);
+    textarea.select();
+    try { document.execCommand('copy'); alert('가족 공유 문구가 클립보드에 복사되었습니다!\n카카오톡이나 문자메시지 창에 [붙여넣기]해서 간편하게 공유해보세요.'); } 
+    catch (err) { alert('공유 기능을 지원하지 않는 브라우저입니다. 화면을 캡쳐하여 공유해주세요.'); }
+    document.body.removeChild(textarea);
+  }
+}
+
+/* ── RESET ── */
+function resetAll() {
+  state.region = state.mourners = state.altar = state.jesa = state.burial = null;
+  
+  const tip = document.getElementById('onsite-tooltip');
+  if(tip) tip.style.display = 'none';
+  
+  const regionSelect = document.getElementById('region-select');
+  if (regionSelect) regionSelect.value = '';
+  
+  document.getElementById('b-basic').checked = false; document.getElementById('b-veteran').checked = false;
+  document.querySelectorAll('.opt-card').forEach(c => { c.classList.remove('selected'); c.classList.remove('disabled'); });
+  document.getElementById('notice-altar').style.display = 'none';
+  document.getElementById('notice-jesa').style.display = 'none';
+  
+  document.querySelectorAll('.ticker-v').forEach(el => el.textContent = '약 0원');
+  const btn = document.getElementById('btn-calc-result'); if (btn) btn.disabled = true;
+  
+  if (tickerRaf) { cancelAnimationFrame(tickerRaf); tickerRaf = null; }
+  tickerFrom = 0;
+  navBack('s-intro');
+}
+</script>
+</body>
+</html>
