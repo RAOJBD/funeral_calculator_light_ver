@@ -28,6 +28,7 @@ html, body { height:100%; font-family:'Pretendard', sans-serif; background:var(-
 
 @keyframes appSlideIn   { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
 @keyframes appSlideBack { from{opacity:0;transform:translateY(-24px)} to{opacity:1;transform:translateY(0)} }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 
 /* TOPBAR */
 .topbar { position: sticky; top: 0; z-index: 1000; padding:24px 24px 12px; background:var(--bg); }
@@ -40,8 +41,9 @@ html, body { height:100%; font-family:'Pretendard', sans-serif; background:var(-
 /* CONTENT */
 .screen-content { flex:1; padding:12px 24px 48px; display:flex; flex-direction:column; z-index: 1; }
 
-.q-section { margin-bottom: 48px; }
+.q-section { margin-bottom: 48px; padding: 16px; margin-left: -16px; margin-right: -16px; border-radius: var(--radius-sm); border: 2px solid transparent; transition: all 0.3s ease; }
 .q-section:last-child { margin-bottom: 0; }
+.q-section.error-highlight { background: #FDEDEC; border-color: var(--bad); animation: shake 0.4s; }
 .q-label { font-size:13px; font-weight:800; color:var(--good); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
 .q-title { font-size:20px; font-weight:800; line-height:1.35; margin-bottom:16px; letter-spacing:-0.5px; color: var(--text); }
 
@@ -111,8 +113,7 @@ html, body { height:100%; font-family:'Pretendard', sans-serif; background:var(-
   cursor:pointer; transition:all var(--dur) var(--ease); letter-spacing: -0.2px;
   box-shadow: var(--shadow-button);
 }
-.next-btn:disabled { background:#D1D6DB; color:#fff; opacity: 1; cursor:not-allowed; box-shadow: none;}
-.next-btn:not(:disabled):active { transform: scale(0.97); opacity: 0.95; }
+.next-btn:active { transform: scale(0.97); opacity: 0.95; }
 
 .primary-btn {
   height: 60px; background:var(--primary); color:#fff; border:none; border-radius:var(--radius); 
@@ -171,21 +172,10 @@ html, body { height:100%; font-family:'Pretendard', sans-serif; background:var(-
 /* RESULT */
 .result-hero { 
   background: linear-gradient(135deg, var(--primary) 0%, #1750D7 100%); 
-  padding:48px 24px 40px; color:#fff; border-radius:var(--radius); margin: 16px 24px 0; 
+  padding:32px 24px; color:#fff; border-radius:var(--radius); margin: 16px 24px 0; 
   box-shadow: var(--shadow-button); position: relative; overflow: hidden; 
 }
-.hero-recalc-btn {
-  position: absolute; top: 20px; right: 24px; z-index: 2;
-  background: rgba(255, 255, 255, 0.15); color: #fff;
-  font-size: 13px; font-weight: 700; text-decoration: none;
-  padding: 8px 14px; border-radius: 20px; letter-spacing: -0.2px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-  transition: all var(--dur) var(--ease);
-}
-.hero-recalc-btn:active { background: rgba(255, 255, 255, 0.25); transform: scale(0.96); }
 
-/* 상조 미가입 시 취소선 스타일 */
 .result-amount-old {
   font-size: 24px; font-weight: 700; color: rgba(255,255,255,0.75);
   margin-bottom: 8px; display: inline-block; position: relative; z-index: 1; letter-spacing: -0.5px;
@@ -194,7 +184,8 @@ html, body { height:100%; font-family:'Pretendard', sans-serif; background:var(-
   content: ''; position: absolute; top: 50%; left: -5%; width: 110%; height: 2px;
   background: #FF3B30; transform: translateY(-50%);
 }
-.result-eyebrow { font-size:15px; opacity:0.85; font-weight: 500; margin-bottom:8px; position: relative; z-index: 1; margin-top: 12px; }
+
+.result-eyebrow { font-size:15px; opacity:0.85; font-weight: 500; margin-bottom:8px; position: relative; z-index: 1; }
 .result-amount { 
   font-size:40px; font-weight:900; letter-spacing:-1.2px; line-height:1.1; position: relative; z-index: 1; 
   background: linear-gradient(120deg, rgba(255,255,255,0.8) 40%, #ffffff 50%, rgba(255,255,255,0.8) 60%);
@@ -202,6 +193,7 @@ html, body { height:100%; font-family:'Pretendard', sans-serif; background:var(-
 }
 @keyframes textShine { 0% { background-position: 200% center; } 100% { background-position: -50% center; } }
 .result-sub { font-size:14px; opacity:0.75; margin-top:10px; font-weight: 400; position: relative; z-index: 1;}
+
 .result-body { padding:28px 0 180px; display:flex; flex-direction:column; gap:20px; background: var(--bg);} 
 .r-section { font-size:14px; font-weight:700; color:var(--text2); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:8px; padding: 0 24px;}
 .result-card { background:var(--card); border:none; border-radius:var(--radius); padding:24px; box-shadow:var(--shadow-card); margin: 0 24px;}
@@ -212,18 +204,9 @@ html, body { height:100%; font-family:'Pretendard', sans-serif; background:var(-
 .r-label { font-size:14px; color:var(--text2); flex:1; font-weight: 500; letter-spacing:-0.1px;}
 .r-amt   { font-size:15px; font-weight:700; color:var(--text); text-align:right; white-space:nowrap; letter-spacing:-0.2px;}
 
-.tip-btn { background: none; border: none; cursor: pointer; color: #F04438; display: flex; align-items: center; justify-content: center; padding: 0; transition: transform var(--dur) var(--ease); outline: none; }
+.tip-btn { background: none; border: none; cursor: pointer; color: var(--bad); display: flex; align-items: center; justify-content: center; padding: 0; transition: transform var(--dur) var(--ease); outline: none; }
 .tip-btn:hover, .tip-btn:active { transform: scale(1.1); }
 
-/* 물가상승 시뮬레이션 박스 */
-.inflation-box { background: #FFFFFF; border: 1px solid #FFEDD5; border-radius: var(--radius); padding: 24px; margin: 0 24px; box-shadow: var(--shadow-card); }
-.inf-title { font-size:16px; font-weight:800; color:#E67E22; margin-bottom:16px; letter-spacing:-0.3px; display:flex; align-items:center; gap:8px;}
-.inf-row { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom: 1px solid #F2F4F6; }
-.inf-row:last-child { border-bottom: none; padding-bottom: 0; }
-.inf-label { font-size: 15px; color: var(--text); font-weight: 600; }
-.inf-amt { font-size: 18px; font-weight: 800; }
-
-/* 상조 제안 CTA 박스 (단일화 적용) */
 .sangjo-cta-box { background: linear-gradient(135deg, #E8F0FF 0%, #D1E0FF 100%); border-radius: var(--radius); padding: 24px; margin: 0 24px; box-shadow: var(--shadow-card); border: 1px solid #BACFFF; }
 .s-cta-title { font-size: 18px; color: var(--text); line-height: 1.45; margin-bottom: 16px; letter-spacing: -0.3px; }
 .s-cta-title strong { color: var(--primary); font-weight: 800; }
@@ -233,16 +216,17 @@ html, body { height:100%; font-family:'Pretendard', sans-serif; background:var(-
 .sj-d-badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
 .sj-d-badge.blue { background: #E8F0FF; color: var(--primary); }
 .sj-d-price { font-size: 24px; font-weight: 800; color: var(--primary); margin-bottom: 12px; letter-spacing: -0.5px; }
-.sj-d-desc { line-height: 1.6; font-size: 14px; color: var(--text2); margin-bottom: 16px; word-break: keep-all; }
-.sj-d-check { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; color: var(--text2); margin-bottom: 8px; font-weight: 500; word-break: keep-all; }
-.sj-d-check:last-child { margin-bottom: 0; }
-.sj-d-check::before { content: '✓'; color: var(--good); font-weight: 800; }
+
+.sj-d-subtitle { font-size: 14px; font-weight: 700; color: var(--primary); margin-bottom: 16px; line-height: 1.5; word-break: keep-all; }
+.sj-d-feature { font-size: 13px; color: var(--text2); line-height: 1.6; margin-bottom: 10px; word-break: keep-all; display: flex; gap: 8px;}
+.sj-d-feature:last-of-type { margin-bottom: 0; }
+.sj-d-feature strong { color: var(--text); font-weight: 700; flex-shrink: 0; }
+.sj-d-monthly { margin-top: 20px; background: #FFF4E6; border-radius: 8px; padding: 14px; font-size: 14px; font-weight: 700; color: #D35400; text-align: center; line-height: 1.5; letter-spacing: -0.3px;}
 
 .total-row { display:flex; justify-content:space-between; align-items:center; background:var(--primary); color:#fff; border-radius:var(--radius); padding:22px 24px; gap:12px; margin: 0 24px; box-shadow: var(--shadow-button); }
 .total-label  { font-size:17px; font-weight:600; }
 .total-amount { font-size:26px; font-weight:900; letter-spacing:-0.7px; white-space:nowrap; }
 
-/* 혜택 토글 */
 details.toggle-result { background:var(--card); border:none; border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow-card); margin: 0 24px; }
 details.toggle-result summary { padding:18px 20px; font-size:15px; font-weight:700; cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; user-select:none; color: var(--text); }
 details.toggle-result summary::-webkit-details-marker { display:none; }
@@ -257,7 +241,6 @@ details.toggle-result[open] .toggle-icon { transform: rotate(-90deg); }
 
 .result-note { background: #E8F0FF; border-radius: var(--radius-sm); padding: 16px 20px; margin: 0 24px; font-size: 14px; color: var(--primary); font-weight: 500; line-height: 1.6; text-align: left; }
 
-/* 하단 고정 스티키 바 CSS */
 .cta-sticky-footer {
   position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
   width: 100%; max-width: 480px; z-index: 2000;
@@ -345,21 +328,41 @@ details.toggle-result[open] .toggle-icon { transform: rotate(-90deg); }
   <div class="screen-content">
 
     <div class="q-section">
-      <div class="q-label">01. 지역</div>
-      <div class="q-title">장례를 치를 지역을 선택해주세요</div>
+      <div class="q-label">지역</div>
+      <div class="q-title">1. 장례를 치를 지역을 선택해주세요</div>
       <select id="region-select" class="custom-select" required onchange="selectRegion(this)">
         <option value="" disabled selected>지역을 선택해 주세요</option>
-        <option value="seoul">서울</option>
-        <option value="gyeonggi">경기</option>
-        <option value="incheon">인천</option>
-        <option value="busan">부산</option>
-        <option value="outside">그 외 지역 (준비 중 / 서울 임시 계산)</option>
+        <optgroup label="수도권">
+          <option value="seoul">서울</option>
+          <option value="gyeonggi">경기</option>
+          <option value="incheon">인천</option>
+        </optgroup>
+        <optgroup label="영남권">
+          <option value="busan">부산</option>
+          <option value="daegu">대구</option>
+          <option value="ulsan">울산</option>
+          <option value="gyeongbuk">경북</option>
+          <option value="gyeongnam">경남</option>
+        </optgroup>
+        <optgroup label="충청/강원권">
+          <option value="daejeon">대전</option>
+          <option value="sejong">세종</option>
+          <option value="chungbuk">충북</option>
+          <option value="chungnam">충남</option>
+          <option value="gangwon">강원</option>
+        </optgroup>
+        <optgroup label="호남/제주권">
+          <option value="gwangju">광주</option>
+          <option value="jeonbuk">전북</option>
+          <option value="jeonnam">전남</option>
+          <option value="jeju">제주</option>
+        </optgroup>
       </select>
     </div>
 
     <div class="q-section">
-      <div class="q-label">02. 조문객</div>
-      <div class="q-title">예상 조문객은 몇 분 정도인가요?</div>
+      <div class="q-label">조문객</div>
+      <div class="q-title">2. 예상 조문객은 몇 분 정도인가요?</div>
       <div class="options">
         <div class="opt-card" data-key="mourners" data-value="0" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">무빈소 (0명)</div><div class="opt-desc">가족장</div></div><div class="opt-check">✓</div></div>
         <div class="opt-card" data-key="mourners" data-value="50" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">50명 미만</div><div class="opt-desc">20~30평 권장</div></div><div class="opt-check">✓</div></div>
@@ -371,30 +374,54 @@ details.toggle-result[open] .toggle-icon { transform: rotate(-90deg); }
     </div>
 
     <div class="q-section">
-      <div class="q-label">03. 제단 장식</div>
-      <div class="q-title">제단 꽃 장식은 어느 수준으로 할까요?</div>
+      <div class="q-label">제단 장식</div>
+      <div class="q-title">3. 제단 꽃 장식은 어느 수준으로 할까요?</div>
       <div class="disabled-notice" id="notice-altar">※ 무빈소(가족장) 진행 시 제단 장식은 생략되어 선택하실 수 없습니다.</div>
       <div class="options">
         <div class="opt-card" data-key="altar" data-value="standard" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">일반형</div><div class="opt-desc">기본 꽃 장식</div></div><div class="opt-check">✓</div></div>
-        <div class="opt-card" data-key="altar" data-value="premium" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">프리미엄형</div><div class="opt-desc">고급 꽃 장식</div></div><div class="opt-check">✓</div></div>
+        <div class="opt-card" data-key="altar" data-value="premium" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">고급형</div><div class="opt-desc">프리미엄 꽃 장식</div></div><div class="opt-check">✓</div></div>
       </div>
     </div>
 
     <div class="q-section">
-      <div class="q-label">04. 제사상</div>
-      <div class="q-title">제사상은 어떻게 준비하실까요?</div>
+      <div class="q-label">제사상</div>
+      <div class="q-title">4. 제사상은 어떻게 준비하실까요?</div>
       <div class="disabled-notice" id="notice-jesa">※ 무빈소(가족장) 진행 시 제사상은 생략되어 선택하실 수 없습니다.</div>
       <div class="options">
-        <div class="opt-card" data-key="jesa" data-value="none" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">제사 없음</div><div class="opt-desc">기독교 등</div></div><div class="opt-check">✓</div></div>
-        <div class="opt-card" data-key="jesa" data-value="basic" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">기본형</div><div class="opt-desc">10가지 내외 제수</div></div><div class="opt-check">✓</div></div>
-        <div class="opt-card" data-key="jesa" data-value="standard" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">일반형</div><div class="opt-desc">15가지 내외 제수</div></div><div class="opt-check">✓</div></div>
-        <div class="opt-card" data-key="jesa" data-value="premium" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">고급형</div><div class="opt-desc">20가지 이상 제수</div></div><div class="opt-check">✓</div></div>
+        <div class="opt-card" data-key="jesa" data-value="none" onclick="selectOpt(this)">
+          <div class="opt-text">
+            <div class="opt-title">제사 없음</div>
+            <div class="opt-desc">기독교 등</div>
+          </div>
+          <div class="opt-check">✓</div>
+        </div>
+        <div class="opt-card" data-key="jesa" data-value="basic" onclick="selectOpt(this)">
+          <div class="opt-text">
+            <div class="opt-title">기본형</div>
+            <div class="opt-desc">10가지 내외 제수<br><span style="font-size:12px; opacity:0.8;">(과일•나물•떡 등 필수 제수)</span></div>
+          </div>
+          <div class="opt-check">✓</div>
+        </div>
+        <div class="opt-card" data-key="jesa" data-value="standard" onclick="selectOpt(this)">
+          <div class="opt-text">
+            <div class="opt-title">일반형</div>
+            <div class="opt-desc">15가지 내외 제수<br><span style="font-size:12px; opacity:0.8;">(전•적 등 조리 음식 추가)</span></div>
+          </div>
+          <div class="opt-check">✓</div>
+        </div>
+        <div class="opt-card" data-key="jesa" data-value="premium" onclick="selectOpt(this)">
+          <div class="opt-text">
+            <div class="opt-title">고급형</div>
+            <div class="opt-desc">20가지 이상 제수<br><span style="font-size:12px; opacity:0.8;">(다양한 전•적, 고급 식재료 포함)</span></div>
+          </div>
+          <div class="opt-check">✓</div>
+        </div>
       </div>
     </div>
 
     <div class="q-section">
-      <div class="q-label">05. 장지</div>
-      <div class="q-title">화장 후 어떻게 모실 예정인가요?</div>
+      <div class="q-label">장지</div>
+      <div class="q-title">5. 화장 후 어떻게 모실 예정인가요?</div>
       <div class="options">
         <div class="opt-card" data-key="burial" data-value="public" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">공설 시설</div><div class="opt-desc">시립/도립 봉안당 등</div></div><div class="opt-check">✓</div></div>
         <div class="opt-card" data-key="burial" data-value="private" onclick="selectOpt(this)"><div class="opt-text"><div class="opt-title">사설 시설</div><div class="opt-desc">민간 봉안당/수목장</div></div><div class="opt-check">✓</div></div>
@@ -412,7 +439,7 @@ details.toggle-result[open] .toggle-icon { transform: rotate(-90deg); }
     </div>
     <div class="nav-buttons">
       <button class="prev-btn" onclick="navBack('s-intro')">←</button>
-      <button class="next-btn" id="btn-calc-result" disabled onclick="goToResult()">결과 확인하기</button>
+      <button class="next-btn" id="btn-calc-result" onclick="handleCalcClick()">결과 확인하기</button>
     </div>
   </div>
 </div>
@@ -429,10 +456,9 @@ details.toggle-result[open] .toggle-icon { transform: rotate(-90deg); }
   </div>
 
   <div class="result-hero">
-    <a href="https://raojbd.github.io/funeral_calculator-ver.4/" class="hero-recalc-btn">더 정확하게 계산하기 〉</a>
     <div class="result-eyebrow">상조 미가입 시 예상 총비용</div>
     <div class="result-amount-old" id="r-total-old">—</div>
-    <div class="result-eyebrow" style="margin-top: 12px; color: #FFF; font-weight: 700;">아정당 상조 가입 시 예상 총비용</div>
+    <div class="result-eyebrow" style="margin-top: 16px; color: #FFF; font-weight: 700;" id="hero-new-title">아정당 상조 가입 시 예상 총비용</div>
     <div class="result-amount" id="r-total">—</div>
     <div class="result-sub" id="result-sub-desc">서울 평균 기준 · 3일장 · 61개 기관 데이터 반영</div>
   </div>
@@ -442,10 +468,11 @@ details.toggle-result[open] .toggle-icon { transform: rotate(-90deg); }
     <div class="sangjo-cta-box">
       <div class="s-cta-title">이 부담스러운 장례 비용,<br><strong>아정당 상조로 확실하게 줄여보세요.</strong></div>
       <div class="sj-detail-box">
-        <div class="sj-d-title-row"><span class="sj-d-title" id="sj-rec-title">추천 플랜</span><span class="sj-d-badge blue">순수상조 플랜</span></div>
+        <div class="sj-d-title-row"><span class="sj-d-title" id="sj-rec-title">추천 플랜</span><span class="sj-d-badge blue">추천</span></div>
         <div class="sj-d-price" id="sj-rec-price">—</div>
-        <div class="sj-d-desc" id="sj-rec-desc">상세 혜택 및 설명은 상담을 통해 자세히 안내해 드립니다.</div>
-        <div class="sj-d-check">언제든 100% 해약 가능</div><div class="sj-d-check">물가 상승과 무관한 고정 장례비</div><div class="sj-d-check">장례인력 및 용품 제공</div>
+        <div class="sj-d-subtitle" id="sj-rec-subtitle"></div>
+        <div id="sj-rec-features"></div>
+        <div class="sj-d-monthly">💡 월 100원 또는 9,900원으로<br>지금 비용을 붙잡아둘 수 있어요!</div>
       </div>
     </div>
 
@@ -462,13 +489,13 @@ details.toggle-result[open] .toggle-icon { transform: rotate(-90deg); }
         <hr class="r-divider">
         
         <div class="r-group-title" style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="display:flex; align-items:center; gap:6px;">
+          <span style="display:flex; align-items:center; gap:6px; color: var(--primary);">
             아정당 상조 플랜
             <button class="tip-btn" onclick="toggleTooltip()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></button>
           </span>
-          <span style="color:var(--primary); font-size:15px; font-weight:700;" id="r-onsite-cost">—</span>
+          <span style="color:var(--primary); font-size:16px; font-weight:800;" id="r-onsite-cost">—</span>
         </div>
-        <div id="lbl-onsite-title" style="font-size: 13px; color: var(--text2); margin-top:-8px; margin-bottom: 8px;">추천 플랜 금액</div>
+        <div id="lbl-onsite-title" style="font-size: 13px; color: var(--primary); font-weight: 500; margin-top:-8px; margin-bottom: 8px;">추천 플랜 금액</div>
         <div id="onsite-tooltip" style="display:none; background: #F2F4F6; border-radius: 8px; padding: 12px 16px; font-size: 13px; color: var(--text2); line-height: 1.5; margin-bottom: 12px; word-break: keep-all;">
           상조 없이 진행하면 수의•관•장례 인력을 현장에서 각각 계약해야 해요. 아정당 상조로 미리 준비하면 이 불필요한 현장 발생 비용을 막을 수 있습니다.
         </div>
@@ -482,7 +509,10 @@ details.toggle-result[open] .toggle-icon { transform: rotate(-90deg); }
 
     <div class="total-row">
       <div class="total-label">예상 총비용</div>
-      <div class="total-amount" id="r-total2">—</div>
+      <div style="text-align: right;">
+        <div class="total-amount" id="r-total2">—</div>
+        <div style="font-size: 11px; font-weight: 400; color: rgba(255,255,255,0.7); margin-top: 4px; letter-spacing: -0.2px;">※ 아정당 내부 금액 계산 기준</div>
+      </div>
     </div>
 
     <details class="toggle-box toggle-result" style="margin-bottom: 20px; margin-top: 16px;">
@@ -495,20 +525,7 @@ details.toggle-result[open] .toggle-icon { transform: rotate(-90deg); }
       </div>
     </details>
 
-    <div class="inflation-box" id="inflation-box" style="display:none;">
-      <div class="inf-title">시간이 지날수록 비용은 계속 오릅니다</div>
-      <div class="inf-row"><div class="inf-label">올해 기준 예상 비용</div><div class="inf-amt" id="inf-current">—</div></div>
-      <div class="inf-row" style="background: #FFF4E6; padding: 16px; border-radius: 12px; margin-top: 8px; border-bottom: none; display:flex; flex-direction:column; gap:8px; align-items: flex-start;">
-        <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
-          <div class="inf-label" style="color: #D35400;">10년 뒤 예상 비용 (약 20%↑)</div>
-          <div class="inf-amt" style="color: #D35400;" id="inf-future">—</div>
-        </div>
-        <div style="font-size: 13px; color: #D35400; font-weight: 600; background: #fff; padding: 6px 10px; border-radius: 6px; align-self: flex-end; box-shadow: 0 2px 4px rgba(211,84,0,0.1);">미리 준비하면 약 <span id="inf-diff">—</span> 절약!</div>
-      </div>
-      <div style="font-size: 13px; color: var(--text3); margin-top: 12px; line-height: 1.5;">※ 통계청 자료 기준, 최근 10년간 실제 소비자물가 상승률(약 20%)을 반영한 수치입니다. 상조에 미리 가입해두면 이런 물가 상승을 방어하고, 10년 뒤에도 현재 비용 그대로 장례를 치를 수 있습니다.</div>
-    </div>
-
-    <div class="result-note">※ 위 금액은 대략적인 예상 비용입니다. 보다 정확한 장례 비용과 절차는 전문 상담을 통해 확인해 보세요.</div>
+    <div class="result-note">※ 위 금액은 대략적인 예상 비용입니다. 보다 정확 장례 비용과 절차는 전문 상담을 통해 확인해 보세요.</div>
 
     <div class="cta-sticky-footer">
       <div class="cta-row-buttons">
@@ -526,58 +543,203 @@ details.toggle-result[open] .toggle-icon { transform: rotate(-90deg); }
 /* ── STATE ── */
 const state = { region:null, mourners:null, altar:null, jesa:null, burial:null };
 
-function getRegionKey() { return state.region === 'outside' ? 'seoul' : (state.region || 'seoul'); }
+function getRegionKey() { return state.region || 'seoul'; }
 
 /* ── COST TABLES ── */
+const planDetails = {
+  '99': {
+    title: '아정당 99',
+    price: 990000,
+    subtitle: '기본 장례 준비형 — 필수 서비스만 알뜰하게 담은 실속형 장례 상품입니다.',
+    manpower: '장례지도사 1인, 입관보조 1인',
+    supplies: '오동관, 유골함(목함), 수의(면100%), 장례차량, 입관용품, 고인 이송차량'
+  },
+  '250': {
+    title: '아정당 250',
+    price: 2500000,
+    subtitle: '표준 장례형 — 가장 많이 선택하는 구성이며, 가족·지인을 모시는 데 부족함이 없습니다.',
+    manpower: '장례지도사 1인, 입관보조 1인, 장례도우미 3인',
+    supplies: '오동관, 유골함(백자), 수의(면100%), 상복, 의전용품, 장례차량, 입관용품, 고인 이송차량, 헌화꽃'
+  },
+  '350': {
+    title: '아정당 350',
+    price: 3500000,
+    subtitle: '여유 있는 프리미엄형 — 많은 손님을 맞이할 수 있도록 인력과 용품을 포함한 패키지 상품입니다.',
+    manpower: '장례지도사 1인, 입관보조 1인, 장례도우미 6인',
+    supplies: '오동관, 유골함(백자), 수의(면100%), 상복, 의전용품, 장례차량, 입관용품, 고인 이송차량, 헌화꽃, 제단꽃 지원비'
+  },
+  '450': {
+    title: 'VIP1',
+    price: 4500000,
+    subtitle: '고급 프리미엄형 — 고급 용품과 전용 의전 차량을 갖추어, 고인을 모시는 예우에 품격을 더한 상품입니다.',
+    manpower: '장례지도사 1인, 입관보조 1인, 장례 도우미 6인',
+    supplies: '오동관, 유골함(고급 봉안함), 수의(대마 수의), 상복, 의전용품, 장례차량, 입관용품, 고인 이송차량, 헌화꽃, 제단꽃 지원비'
+  }
+};
+
 const C = {
   facility: {
     seoul:    { '0':1015000, '50':1560000, '100':3159000, '150':5100000, '200':6459000, '300':11058000 },
     gyeonggi: { '0':825000,  '50':2100000, '100':2250000, '150':2780000, '200':2500000, '300':3500000 },
     incheon:  { '0':940000,  '50':2000000, '100':2600000, '150':2940000, '200':3000000, '300':4000000 },
-    busan:    { '0':900000,  '50':900000,  '100':1400000, '150':1650000, '200':2080000, '300':3000000 }
+    busan:    { '0':900000,  '50':900000,  '100':1400000, '150':1650000, '200':2080000, '300':3000000 },
+    ulsan:    { '0':650000,  '50':1100000, '100':1750000, '150':1800000, '200':2450000, '300':3000000 },
+    daegu:    { '0':710000,  '50':1500000, '100':2400000, '150':2700000, '200':2800000, '300':4700000 },
+    gwangju:  { '0':770000,  '50':1500000, '100':2200000, '150':2500000, '200':2800000, '300':3500000 },
+    jeonnam:  { '0':690000,  '50':900000,  '100':1900000, '150':2100000, '200':2680000, '300':4500000 },
+    jeonbuk:  { '0':710000,  '50':900000,  '100':1800000, '150':2700000, '200':3600000, '300':4500000 },
+    gyeongnam:{ '0':660000,  '50':850000,  '100':1500000, '150':1800000, '200':2400000, '300':3200000 },
+    chungbuk: { '0':540000,  '50':1300000, '100':1800000, '150':2000000, '200':2400000, '300':3300000 },
+    chungnam: { '0':640000,  '50':1300000, '100':1800000, '150':2200000, '200':2400000, '300':2700000 },
+    daejeon:  { '0':630000,  '50':1150000, '100':1750000, '150':2450000, '200':3280000, '300':3900000 },
+    jeju:     { '0':590000,  '50':750000,  '100':1000000, '150':1300000, '200':1600000, '300':2000000 },
+    gangwon:  { '0':600000,  '50':900000,  '100':1600000, '150':2200000, '200':2900000, '300':4350000 },
+    sejong:   { '0':530000,  '50':900000,  '100':1500000, '150':2100000, '200':2400000, '300':2700000 },
+    gyeongbuk:{ '0':650000,  '50':1100000, '100':1800000, '150':2200000, '200':2450000, '300':3000000 }
   },
   food: {
     seoul:    { '0':0, '50':1670000, '100':2350000, '150':3040000, '200':3720000, '300':5080000 },
     gyeonggi: { '0':0, '50':1670000, '100':2350000, '150':3040000, '200':3720000, '300':5080000 },
     incheon:  { '0':0, '50':1530000, '100':2150000, '150':2780000, '200':3400000, '300':4640000 },
-    busan:    { '0':0, '50':1670000, '100':2350000, '150':3040000, '200':3720000, '300':5080000 }
+    busan:    { '0':0, '50':1600000, '100':2260000, '150':2920000, '200':3570000, '300':4880000 },
+    ulsan:    { '0':0, '50':1840000, '100':2590000, '150':3340000, '200':4090000, '300':5590000 },
+    daegu:    { '0':0, '50':1950000, '100':2750000, '150':3560000, '200':4350000, '300':5940000 },
+    gwangju:  { '0':0, '50':1840000, '100':2590000, '150':3340000, '200':4090000, '300':5590000 },
+    jeonnam:  { '0':0, '50':1870000, '100':2630000, '150':3400000, '200':4170000, '300':5690000 },
+    jeonbuk:  { '0':0, '50':1840000, '100':2590000, '150':3340000, '200':4090000, '300':5590000 },
+    gyeongnam:{ '0':0, '50':1640000, '100':2300000, '150':2980000, '200':3650000, '300':4980000 },
+    chungbuk: { '0':0, '50':1670000, '100':2350000, '150':3040000, '200':3720000, '300':5080000 },
+    chungnam: { '0':0, '50':1420000, '100':2000000, '150':2580000, '200':3160000, '300':4320000 },
+    daejeon:  { '0':0, '50':1670000, '100':2350000, '150':3040000, '200':3720000, '300':5080000 },
+    jeju:     { '0':0, '50':1670000, '100':2350000, '150':3040000, '200':3720000, '300':5080000 },
+    gangwon:  { '0':0, '50':1640000, '100':2300000, '150':2980000, '200':3650000, '300':4980000 },
+    sejong:   { '0':0, '50':1670000, '100':2350000, '150':3040000, '200':3720000, '300':5080000 },
+    gyeongbuk:{ '0':0, '50':1770000, '100':2490000, '150':3220000, '200':3940000, '300':5380000 }
   },
   misc: {
     seoul:    { '0':0, '50':1015000, '100':1015000, '150':1015000, '200':1015000, '300':1015000 },
     gyeonggi: { '0':0, '50':825000,  '100':825000,  '150':825000,  '200':825000,  '300':825000 },
     incheon:  { '0':0, '50':940000,  '100':940000,  '150':940000,  '200':940000,  '300':940000 },
-    busan:    { '0':0, '50':900000,  '100':900000,  '150':900000,  '200':900000,  '300':900000 }
+    busan:    { '0':0, '50':900000,  '100':900000,  '150':900000,  '200':900000,  '300':900000 },
+    ulsan:    { '0':0, '50':650000,  '100':650000,  '150':650000,  '200':650000,  '300':650000 },
+    daegu:    { '0':0, '50':710000,  '100':710000,  '150':710000,  '200':710000,  '300':710000 },
+    gwangju:  { '0':0, '50':770000,  '100':770000,  '150':770000,  '200':770000,  '300':770000 },
+    jeonnam:  { '0':0, '50':690000,  '100':690000,  '150':690000,  '200':690000,  '300':690000 },
+    jeonbuk:  { '0':0, '50':710000,  '100':710000,  '150':710000,  '200':710000,  '300':710000 },
+    gyeongnam:{ '0':0, '50':660000,  '100':660000,  '150':660000,  '200':660000,  '300':660000 },
+    chungbuk: { '0':0, '50':540000,  '100':540000,  '150':540000,  '200':540000,  '300':540000 },
+    chungnam: { '0':0, '50':640000,  '100':640000,  '150':640000,  '200':640000,  '300':640000 },
+    daejeon:  { '0':0, '50':630000,  '100':630000,  '150':630000,  '200':630000,  '300':630000 },
+    jeju:     { '0':0, '50':590000,  '100':590000,  '150':590000,  '200':590000,  '300':590000 },
+    gangwon:  { '0':0, '50':600000,  '100':600000,  '150':600000,  '200':600000,  '300':600000 },
+    sejong:   { '0':0, '50':530000,  '100':530000,  '150':530000,  '200':530000,  '300':530000 },
+    gyeongbuk:{ '0':0, '50':650000,  '100':650000,  '150':650000,  '200':650000,  '300':650000 }
   },
   altarFlower: {
     seoul:    { standard:685000, premium:1546000 },
     gyeonggi: { standard:650000, premium:1050000 },
     incheon:  { standard:850000, premium:1200000 },
-    busan:    { standard:600000, premium:1100000 }
+    busan:    { standard:600000, premium:1100000 },
+    ulsan:    { standard:600000, premium:1100000 },
+    daegu:    { standard:500000, premium:850000 },
+    gwangju:  { standard:800000, premium:1200000 },
+    jeonnam:  { standard:400000, premium:650000 },
+    jeonbuk:  { standard:600000, premium:900000 },
+    gyeongnam:{ standard:500000, premium:850000 },
+    chungbuk: { standard:500000, premium:800000 },
+    chungnam: { standard:400000, premium:700000 },
+    daejeon:  { standard:500000, premium:750000 },
+    jeju:     { standard:350000, premium:500000 },
+    gangwon:  { standard:600000, premium:900000 },
+    sejong:   { standard:600000, premium:1000000 },
+    gyeongbuk:{ standard:400000, premium:650000 }
   },
   jesa: {
     seoul:    { none:0, basic:600000, standard:750000, premium:1020000 },
     gyeonggi: { none:0, basic:600000, standard:750000, premium:1020000 },
     incheon:  { none:0, basic:600000, standard:750000, premium:1020000 },
-    busan:    { none:0, basic:600000, standard:750000, premium:1020000 }
+    busan:    { none:0, basic:600000, standard:750000, premium:1020000 },
+    ulsan:    { none:0, basic:600000, standard:750000, premium:1020000 },
+    daegu:    { none:0, basic:600000, standard:750000, premium:1020000 },
+    gwangju:  { none:0, basic:600000, standard:750000, premium:1020000 },
+    jeonnam:  { none:0, basic:600000, standard:750000, premium:1020000 },
+    jeonbuk:  { none:0, basic:600000, standard:750000, premium:1020000 },
+    gyeongnam:{ none:0, basic:600000, standard:750000, premium:1020000 },
+    chungbuk: { none:0, basic:600000, standard:750000, premium:1020000 },
+    chungnam: { none:0, basic:600000, standard:750000, premium:1020000 },
+    daejeon:  { none:0, basic:600000, standard:750000, premium:1020000 },
+    jeju:     { none:0, basic:600000, standard:750000, premium:1020000 },
+    gangwon:  { none:0, basic:600000, standard:750000, premium:1020000 },
+    sejong:   { none:0, basic:600000, standard:750000, premium:1020000 },
+    gyeongbuk:{ none:0, basic:600000, standard:750000, premium:1020000 }
   },
   onsiteCost: {
-    seoul: 6770000, gyeonggi: 4000000, incheon: 4000000, busan: 4000000
+    seoul: 6770000,
+    gyeonggi: 6420000,
+    incheon: 6400000,
+    busan: 8730000,
+    ulsan: 7250000,
+    daegu: 7260000,
+    gwangju: 6070000,
+    jeonnam: 6340000,
+    jeonbuk: 6590000,
+    gyeongnam: 6340000,
+    chungbuk: 7030000,
+    chungnam: 7520000,
+    daejeon: 6320000,
+    jeju: 6000000,
+    gangwon: 6180000,
+    sejong: 7570000,
+    gyeongbuk: 8140000
   },
   sangjoPlans: {
-    '0': { title: '99만 원 상조 플랜', price: 990000 },
-    '50': { title: '99만 원 상조 플랜', price: 990000 },
-    '100': { title: '250만 원 상조 플랜', price: 2500000 },
-    '150': { title: '250만 원 상조 플랜', price: 2500000 },
-    '200': { title: 'VIP1 (450만 원) 상조 플랜', price: 4500000 },
-    '300': { title: 'VIP1 (450만 원) 상조 플랜', price: 4500000 }
+    '0': planDetails['99'],
+    '50': planDetails['99'],
+    '100': planDetails['250'],
+    '150': planDetails['250'],
+    '200': planDetails['350'],
+    '300': planDetails['450']
   },
   burial: {
     'seoul-public':    { crem:150000, bur:500000  }, 'seoul-private':   { crem:150000, bur:2000000 }, 'seoul-already':   { crem:150000, bur:0 },
     'gyeonggi-public': { crem:80000,  bur:500000  }, 'gyeonggi-private':{ crem:80000,  bur:2000000 }, 'gyeonggi-already':{ crem:80000,  bur:0 },
     'incheon-public':  { crem:80000,  bur:500000  }, 'incheon-private': { crem:80000,  bur:2000000 }, 'incheon-already': { crem:80000,  bur:0 },
-    'busan-public':    { crem:100000, bur:500000  }, 'busan-private':   { crem:100000, bur:2000000 }, 'busan-already':   { crem:100000, bur:0 },
+    'busan-public':    { crem:120000, bur:500000  }, 'busan-private':   { crem:120000, bur:2000000 }, 'busan-already':   { crem:120000, bur:0 },
+    'ulsan-public':    { crem:100000, bur:500000  }, 'ulsan-private':   { crem:100000, bur:2000000 }, 'ulsan-already':   { crem:100000, bur:0 },
+    'daegu-public':    { crem:180000, bur:500000  }, 'daegu-private':   { crem:180000, bur:2000000 }, 'daegu-already':   { crem:180000, bur:0 },
+    'gwangju-public':  { crem:90000,  bur:500000  }, 'gwangju-private': { crem:90000,  bur:2000000 }, 'gwangju-already': { crem:90000,  bur:0 },
+    'jeonnam-public':  { crem:90000,  bur:500000  }, 'jeonnam-private': { crem:90000,  bur:2000000 }, 'jeonnam-already': { crem:90000,  bur:0 },
+    'jeonbuk-public':  { crem:70000,  bur:500000  }, 'jeonbuk-private': { crem:70000,  bur:2000000 }, 'jeonbuk-already': { crem:70000,  bur:0 },
+    'gyeongnam-public':{ crem:100000, bur:500000  }, 'gyeongnam-private':{crem:100000, bur:2000000 }, 'gyeongnam-already':{crem:100000, bur:0 },
+    'chungbuk-public': { crem:100000, bur:500000  }, 'chungbuk-private':{ crem:100000, bur:2000000 }, 'chungbuk-already':{ crem:100000, bur:0 },
+    'chungnam-public': { crem:100000, bur:500000  }, 'chungnam-private':{ crem:100000, bur:2000000 }, 'chungnam-already':{ crem:100000, bur:0 },
+    'daejeon-public':  { crem:90000,  bur:500000  }, 'daejeon-private': { crem:90000,  bur:2000000 }, 'daejeon-already': { crem:90000,  bur:0 },
+    'jeju-public':     { crem:50000,  bur:500000  }, 'jeju-private':    { crem:50000,  bur:2000000 }, 'jeju-already':    { crem:50000,  bur:0 },
+    'gangwon-public':  { crem:100000, bur:500000  }, 'gangwon-private': { crem:100000, bur:2000000 }, 'gangwon-already': { crem:100000, bur:0 },
+    'sejong-public':   { crem:160000, bur:500000  }, 'sejong-private':  { crem:160000, bur:2000000 }, 'sejong-already':  { crem:160000, bur:0 },
+    'gyeongbuk-public':{ crem:130000, bur:500000  }, 'gyeongbuk-private':{crem:130000, bur:2000000 }, 'gyeongbuk-already':{crem:130000, bur:0 },
     'unknown':         { crem:0,      bur:0       }
   }
+};
+
+const regionMetaInfo = {
+  seoul:     { name: '서울', desc: '서울 평균 기준 · 3일장 · 61개 기관 데이터 반영' },
+  gyeonggi:  { name: '경기', desc: '경기 평균 기준 · 3일장 · 185개 기관 데이터 반영' },
+  incheon:   { name: '인천', desc: '인천 평균 기준 · 3일장 · 35개 기관 데이터 반영' },
+  busan:     { name: '부산', desc: '부산 평균 기준 · 3일장 · 55개 기관 데이터 반영' },
+  ulsan:     { name: '울산', desc: '울산 평균 기준 · 3일장 · 17개 기관 데이터 반영' },
+  daegu:     { name: '대구', desc: '대구 평균 기준 · 3일장 · 57개 기관 데이터 반영' },
+  gwangju:   { name: '광주', desc: '광주 평균 기준 · 3일장 · 25개 기관 데이터 반영' },
+  jeonnam:   { name: '전남', desc: '전남 평균 기준 · 3일장 · 120개 기관 데이터 반영' },
+  jeonbuk:   { name: '전북', desc: '전북 평균 기준 · 3일장 · 73개 기관 데이터 반영' },
+  gyeongnam: { name: '경남', desc: '경남 평균 기준 · 3일장 · 116개 기관 데이터 반영' },
+  chungbuk:  { name: '충북', desc: '충북 평균 기준 · 3일장 · 49개 기관 데이터 반영' },
+  chungnam:  { name: '충남', desc: '충남 평균 기준 · 3일장 · 74개 기관 데이터 반영' },
+  daejeon:   { name: '대전', desc: '대전 평균 기준 · 3일장 · 19개 기관 데이터 반영' },
+  jeju:      { name: '제주', desc: '제주 평균 기준 · 3일장 · 10개 기관 데이터 반영' },
+  gangwon:   { name: '강원', desc: '강원 평균 기준 · 3일장 · 52개 기관 데이터 반영' },
+  sejong:    { name: '세종', desc: '세종 평균 기준 · 3일장 · 6개 기관 데이터 반영' },
+  gyeongbuk: { name: '경북', desc: '경북 평균 기준 · 3일장 · 116개 기관 데이터 반영' }
 };
 
 /* ── TOOLTIP TOGGLE ── */
@@ -608,15 +770,30 @@ function navBack(id) {
 /* ── SELECTION ── */
 function selectRegion(el) {
   state.region = el.value;
-  updateNextBtn();
+  const parentSection = el.closest('.q-section');
+  if (parentSection) parentSection.classList.remove('error-highlight');
+  
   updateTicker();
 }
 
 function selectOpt(el) {
+  // 사용자가 지역을 선택하지 않은 채로 다른 옵션을 클릭하려 할 때 튕겨내기
+  if (!state.region) {
+    const regionSection = document.getElementById('region-select').closest('.q-section');
+    // 애니메이션을 부드럽게 재시작하기 위한 트릭
+    regionSection.classList.remove('error-highlight');
+    void regionSection.offsetWidth; 
+    regionSection.classList.add('error-highlight');
+    regionSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
   const key = el.dataset.key;
   const val = el.dataset.value;
 
   state[key] = val;
+  const parentSection = el.closest('.q-section');
+  if (parentSection) parentSection.classList.remove('error-highlight');
 
   // 무빈소(0명) 선택 시 제단, 제사 비활성화 처리
   if (key === 'mourners') {
@@ -647,20 +824,49 @@ function selectOpt(el) {
   if (parent) parent.querySelectorAll('.opt-card').forEach(c => c.classList.remove('selected'));
   el.classList.add('selected');
 
-  updateNextBtn();
   updateTicker();
 }
 
-function updateNextBtn() {
-  const btn = document.getElementById('btn-calc-result');
-  if (!btn) return;
-  
-  let isValid = state.region && state.mourners && state.burial;
-  if (state.mourners !== '0') {
-    isValid = isValid && state.altar && state.jesa;
+/* ── VALIDATION & PROCEED ── */
+function handleCalcClick() {
+  document.querySelectorAll('.q-section').forEach(el => el.classList.remove('error-highlight'));
+  let firstError = null;
+
+  if (!state.region) {
+    const el = document.getElementById('region-select').closest('.q-section');
+    el.classList.add('error-highlight');
+    if (!firstError) firstError = el;
   }
   
-  btn.disabled = !isValid;
+  if (!state.mourners) {
+    const el = document.querySelector('[data-key="mourners"]').closest('.q-section');
+    el.classList.add('error-highlight');
+    if (!firstError) firstError = el;
+  } else if (state.mourners !== '0') {
+    if (!state.altar) {
+      const el = document.querySelector('[data-key="altar"]').closest('.q-section');
+      el.classList.add('error-highlight');
+      if (!firstError) firstError = el;
+    }
+    if (!state.jesa) {
+      const el = document.querySelector('[data-key="jesa"]').closest('.q-section');
+      el.classList.add('error-highlight');
+      if (!firstError) firstError = el;
+    }
+  }
+
+  if (!state.burial) {
+    const el = document.querySelector('[data-key="burial"]').closest('.q-section');
+    el.classList.add('error-highlight');
+    if (!firstError) firstError = el;
+  }
+
+  if (firstError) {
+    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  goToResult();
 }
 
 /* ── FORMAT ── */
@@ -762,7 +968,7 @@ function recalc(isInit = false) {
   const displayTotalOld = facility + food + misc + altarCost + jesaCost + burialTotal + dynamicSangjoNone;
 
   // 맞춤 상조 추천 플랜 적용 금액
-  const recPlan = C.sangjoPlans[m] || { title: '상담 후 안내', price: 0 };
+  const recPlan = C.sangjoPlans[m] || { title: '상담 후 안내', price: 0, subtitle: '', manpower: '', supplies: '' };
   const displayTotalNew = facility + food + misc + altarCost + jesaCost + burialTotal + recPlan.price;
 
   if (isInit) {
@@ -775,18 +981,19 @@ function recalc(isInit = false) {
     set('r-total2', '약 ' + fmt(displayTotalNew));
   }
   
-  if (state.region === 'gyeonggi') { set('result-top-region', '경기 평균 기준'); set('result-sub-desc', '경기 평균 기준 · 3일장 · 185개 기관 데이터 반영'); }
-  else if (state.region === 'incheon') { set('result-top-region', '인천 평균 기준'); set('result-sub-desc', '인천 평균 기준 · 3일장 · 35개 기관 데이터 반영'); }
-  else if (state.region === 'busan') { set('result-top-region', '부산 평균 기준'); set('result-sub-desc', '부산 평균 기준 · 3일장 · 55개 기관 데이터 반영'); }
-  else { set('result-top-region', '서울 평균 기준'); set('result-sub-desc', '서울 평균 기준 · 3일장 · 61개 기관 데이터 반영'); }
+  // UX 개선: 결과 페이지 상단 타이틀을 동적으로 추천 상품명과 결합하여 직관성 확보
+  set('hero-new-title', `아정당 상조 <strong style="color:#FFF;">[${recPlan.title}]</strong> 가입 시 예상 총비용`);
 
-  const regionMap  = { seoul:'서울', gyeonggi:'경기', incheon:'인천', busan:'부산', outside:'그 외 지역' };
+  const meta = regionMetaInfo[reg] || regionMetaInfo['seoul'];
+  set('result-top-region', meta.name + ' 평균 기준');
+  set('result-sub-desc', meta.desc);
+
   const mournerMap = { '0':'무빈소', '50':'50명 미만', '100':'약 100명', '150':'약 150명', '200':'약 200명', '300':'약 300명 이상' };
   const altarMap   = { standard:'일반형', premium:'프리미엄형' };
   const jesaMap    = { none:'제사 없음', basic:'기본형', standard:'일반형', premium:'고급형' };
   const burialMap  = { public:'공설 시설', private:'사설 시설', already:'이미 장지 있음', unknown:'미정' };
   
-  const rName = regionMap[state.region] || '';
+  const rName = meta.name;
   const mName = mournerMap[state.mourners] || '';
   const aName = m !== '0' ? (altarMap[state.altar] || '선택 안 함') : '해당 없음';
   const jName = m !== '0' ? (jesaMap[state.jesa] || '선택 안 함') : '해당 없음';
@@ -797,7 +1004,13 @@ function recalc(isInit = false) {
   // CTA 추천 플랜 문구 업데이트
   set('sj-rec-title', recPlan.title);
   set('sj-rec-price', fmt(recPlan.price));
-  document.getElementById('lbl-onsite-title').innerHTML = `추천 플랜 <span style="color:var(--text3); font-size:12px; font-weight:500; margin-left:6px;">(${recPlan.title})</span>`;
+  set('sj-rec-subtitle', recPlan.subtitle);
+  set('sj-rec-features', `
+    <div class="sj-d-feature"><strong>장례인력</strong> <div>${recPlan.manpower}</div></div>
+    <div class="sj-d-feature"><strong>장례용품</strong> <div>${recPlan.supplies}</div></div>
+  `);
+  
+  document.getElementById('lbl-onsite-title').innerHTML = `추천 플랜 <span style="color:var(--primary); font-size:12px; font-weight:600; margin-left:6px;">(${recPlan.title})</span>`;
 
   set('lbl-facility', `빈소 이용료 ${lblFmt(rName + ', ' + mName)}`);
   set('lbl-food', `음식비 ${lblFmt(rName + ', ' + mName)}`);
@@ -812,14 +1025,6 @@ function recalc(isInit = false) {
   set('r-misc',        '약 ' + fmt(misc));
   set('r-onsite-cost', '약 ' + fmt(recPlan.price));
   set('r-burial',      state.burial === 'unknown' ? '상담 후 안내' : '약 ' + fmt(burialTotal));
-
-  const infBox = document.getElementById('inflation-box');
-  infBox.style.display = 'block';
-  
-  const futureCost = Math.floor(displayTotalNew * 1.2);
-  set('inf-current', '약 ' + fmt(displayTotalNew));
-  set('inf-future', '약 ' + fmt(futureCost)); 
-  set('inf-diff', fmt(futureCost - displayTotalNew));
 }
 
 function set(id, html) { const el = document.getElementById(id); if (el) el.innerHTML = html; }
@@ -832,9 +1037,10 @@ function goToResult() {
 /* ── 결과 공유하기 기능 ── */
 function shareResult() {
   const totalAmtText = document.getElementById('r-total').textContent || '확인 불가';
-  const regionMap  = { seoul:'서울', gyeonggi:'경기', incheon:'인천', busan:'부산', outside:'그 외 지역' };
+  const regKey = getRegionKey();
+  const regionText = regionMetaInfo[regKey] ? regionMetaInfo[regKey].name : '미정';
+  
   const mournerMap = { '0':'무빈소', '50':'50명 미만', '100':'약 100명', '150':'약 150명', '200':'약 200명', '300':'약 300명 이상' };
-  const regionText = regionMap[state.region] || '미정';
   const mournerText = mournerMap[state.mourners] || '미정';
   
   const baseUrl = window.location.href.split('?')[0];
@@ -865,11 +1071,12 @@ function resetAll() {
   
   document.getElementById('b-basic').checked = false; document.getElementById('b-veteran').checked = false;
   document.querySelectorAll('.opt-card').forEach(c => { c.classList.remove('selected'); c.classList.remove('disabled'); });
+  document.querySelectorAll('.q-section').forEach(el => el.classList.remove('error-highlight'));
+  
   document.getElementById('notice-altar').style.display = 'none';
   document.getElementById('notice-jesa').style.display = 'none';
   
   document.querySelectorAll('.ticker-v').forEach(el => el.textContent = '약 0원');
-  const btn = document.getElementById('btn-calc-result'); if (btn) btn.disabled = true;
   
   if (tickerRaf) { cancelAnimationFrame(tickerRaf); tickerRaf = null; }
   tickerFrom = 0;
